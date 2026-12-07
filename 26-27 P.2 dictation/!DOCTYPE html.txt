@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synthetic Phonics 海洋寵物拼讀大冒險 | Ocean Phonics Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 45%, #7dd3fc 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .ocean-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 12px 32px -6px rgba(3, 105, 161, 0.16);
+        }
+        .grapheme-btn {
+            transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 #cbd5e1;
+        }
+        .grapheme-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #cbd5e1;
+        }
+        .grapheme-selected {
+            background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+            color: #ffffff !important;
+            border-color: #0369a1 !important;
+            box-shadow: 0 4px 0 #0369a1 !important;
+            transform: translateY(-2px);
+        }
+        .grapheme-correct {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+            color: #ffffff !important;
+            border-color: #047857 !important;
+            box-shadow: 0 4px 0 #047857 !important;
+        }
+        .grapheme-wrong {
+            background: linear-gradient(135deg, #f43f5e, #e11d48) !important;
+            color: #ffffff !important;
+            border-color: #be123c !important;
+            box-shadow: 0 4px 0 #be123c !important;
+        }
+        @keyframes swimLeftRight {
+            0% { transform: translateX(0px) translateY(0px) scaleX(1); }
+            25% { transform: translateX(18px) translateY(-6px) scaleX(1); }
+            50% { transform: translateX(0px) translateY(0px) scaleX(-1); }
+            75% { transform: translateX(-18px) translateY(-5px) scaleX(-1); }
+            100% { transform: translateX(0px) translateY(0px) scaleX(1); }
+        }
+        .pet-swim {
+            display: inline-block;
+            animation: swimLeftRight 5.5s ease-in-out infinite;
+        }
+        @keyframes floatBubble {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-slow {
+            animation: floatBubble 3s ease-in-out infinite;
+        }
+        @keyframes foodWobble {
+            0%, 100% { transform: translate(-50%, -50%) rotate(-8deg); }
+            50% { transform: translate(-50%, -50%) rotate(8deg); }
+        }
+        .food-sinking {
+            animation: foodWobble 2.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 select-none pb-12">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sky-200 px-3 sm:px-6 py-2.5 shadow-sm">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span onclick="handleSecretTeacherTap()" class="text-2xl sm:text-3xl float-slow cursor-pointer" title="Ocean Phonics">🐬</span>
+                <div>
+                    <h1 class="font-black text-sky-900 text-sm sm:text-lg leading-tight">Synthetic Phonics 海洋寵物拼讀大冒險</h1>
+                    <p class="text-[11px] font-bold text-teal-600">British RP 50 Phonemes · Ocean Pet Adventure</p>
+                </div>
+            </div>
+
+            <!-- 學生狀態列（登入後顯示，已隱藏老師後台按鈕） -->
+            <div id="student-hud" class="hidden flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 font-black text-xs flex items-center gap-1">
+                    <span>🧑‍🎓</span>
+                    <span id="hud-name">學生</span>
+                </div>
+                <div class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-xs flex items-center gap-1">
+                    <span>🪙</span>
+                    <span id="hud-coins">0</span>
+                </div>
+                <div class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 font-black text-xs flex items-center gap-1">
+                    <span>⭐</span>
+                    <span id="hud-score">0</span>
+                </div>
+                <button type="button" onclick="openRpChart()" class="px-2.5 py-1 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-900 font-black text-xs transition">
+                    📖 發音表
+                </button>
+                <button type="button" onclick="switchLobbyTab('leaderboard')" class="px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs transition">
+                    🏆 排行榜
+                </button>
+                <button type="button" onclick="logoutStudent()" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+                    🚪 登出
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-5">
+
+        <!-- ==================== 1. 登入畫面 ==================== -->
+        <section id="view-login" class="max-w-md mx-auto ocean-card rounded-3xl p-6 sm:p-8 text-center mt-4">
+            <div class="w-20 h-20 mx-auto rounded-full bg-sky-100 flex items-center justify-center text-5xl mb-3 shadow-inner float-slow">
+                🐬
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-sky-950">歡迎來到海洋拼讀世界！</h2>
+            <p class="text-xs sm:text-sm font-bold text-slate-500 mt-1">聽純正英式發音、看老師嘴型，儲金幣養海洋寵物！<br>Listen to British RP sounds &amp; raise cute ocean pets!</p>
+
+            <form onsubmit="handleLogin(event)" class="mt-6 space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-black text-sky-900 mb-1">🏫 班別 Class</label>
+                    <input id="input-class" type="text" required placeholder="例如 e.g. 1A, 3B"
+                        class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none font-bold text-slate-800 bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-sky-900 mb-1">🧒 學生姓名 Student Name</label>
+                    <input id="input-name" type="text" required placeholder="例如 e.g. Ming / 陳小明"
+                        class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none font-bold text-slate-800 bg-white">
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white font-black text-base shadow-lg shadow-sky-500/30 active:scale-[0.99] transition">
+                    潛入海底開始冒險！🚀<br>
+                    <span class="text-xs font-bold opacity-95">Dive In &amp; Start Adventure!</span>
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col items-center gap-2.5">
+                <div id="cloud-status-badge" class="text-[11px] font-bold text-teal-700 flex items-center gap-1">
+                    <span>☁️</span>
+                    <span id="cloud-status-text">已連接 Google Sheets 雲端同步 Cloud Synced</span>
+                </div>
+                <div class="flex items-center justify-center gap-2 flex-wrap">
+                    <button type="button" onclick="openRpChart()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 font-black text-xs border border-sky-200 transition">
+                        📖 發音表 RP Chart
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. 主大廳（關卡 + 海洋水族館 + 排行榜） ==================== -->
+        <section id="view-stages" class="hidden space-y-5">
+            <!-- 切換分頁按鈕 -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <button id="tab-btn-stages" type="button" onclick="switchLobbyTab('stages')" class="px-4 sm:px-5 py-2.5 rounded-2xl bg-sky-600 text-white font-black text-xs sm:text-sm shadow-md transition">
+                    🗺️ 拼讀闖關 Stages (8)
+                </button>
+                <button id="tab-btn-aquarium" type="button" onclick="switchLobbyTab('aquarium')" class="px-4 sm:px-5 py-2.5 rounded-2xl bg-white/90 hover:bg-white text-sky-900 font-black text-xs sm:text-sm border-2 border-sky-200 transition">
+                    🐠 我的水族館 Aquarium (<span id="pet-count-badge">0</span>)
+                </button>
+                <button id="tab-btn-leaderboard" type="button" onclick="switchLobbyTab('leaderboard')" class="px-4 sm:px-5 py-2.5 rounded-2xl bg-white/90 hover:bg-white text-sky-900 font-black text-xs sm:text-sm border-2 border-sky-200 transition">
+                    🏆 海洋排行榜 Leaderboard
+                </button>
+            </div>
+
+            <!-- 8 大關卡網格 -->
+            <div id="panel-stages" class="ocean-card rounded-3xl p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black text-sky-950">🌊 選擇冒險關卡 Choose Your Stage</h2>
+                        <p class="text-xs font-bold text-slate-500">每關 40 題，答題自動儲存雲端進度，隨時可接續上次題目！</p>
+                    </div>
+                </div>
+                <div id="stages-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
+            </div>
+
+            <!-- 海洋水族館與寵物商店 -->
+            <div id="panel-aquarium" class="hidden space-y-4">
+                <!-- 水族箱展示區（支援慢速下沉投餵與物種專屬搶食） -->
+                <div class="rounded-3xl p-4 sm:p-6 bg-gradient-to-b from-cyan-500 via-sky-600 to-blue-950 text-white shadow-xl border-2 border-cyan-300 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-black">🐠 我的專屬海洋水族館 My Ocean Tank</h3>
+                            <p class="text-xs text-cyan-100 font-bold">投餵美食會慢慢沉落海底，愛吃該食物的動物會衝過來搶食升級（最高 Lv.10）！</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="px-3 py-1.5 rounded-2xl bg-white/20 backdrop-blur font-black text-xs">
+                                擁有金幣 Coins：<span id="tank-coins">0</span> 🪙
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 互動游泳與搶食水族箱畫布 -->
+                    <div id="aquarium-tank" class="relative h-[280px] sm:h-[310px] rounded-2xl bg-gradient-to-b from-sky-900/40 via-blue-900/55 to-slate-950/70 border border-cyan-300/40 overflow-hidden select-none"></div>
+
+                    <!-- 飼料背包快捷投餵列 -->
+                    <div class="mt-3 p-3 rounded-2xl bg-white/15 backdrop-blur border border-cyan-200/30">
+                        <div class="text-xs font-black text-cyan-100 mb-2">🎒 我的飼料背包（點擊食物投進水族箱，看看邊隻動物會搶食！）：</div>
+                        <div id="food-inventory-bar" class="flex flex-wrap items-center gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- 每隻海洋寵物 10 級成長進度條一覽 -->
+                <div class="ocean-card rounded-3xl p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-black text-sky-950">📊 海洋夥伴 10 級成長進度表 Pet Levels (Lv.1 – Lv.10)</h3>
+                            <p class="text-xs font-bold text-slate-500">進度條顯示距離下一級仲差幾多經驗值（EXP），點擊「撫摸」亦可互動加經驗！</p>
+                        </div>
+                    </div>
+                    <div id="pet-levels-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- 8 款海洋美食商店 -->
+                <div class="ocean-card rounded-3xl p-5 sm:p-6">
+                    <h3 class="text-base sm:text-lg font-black text-sky-950 mb-1">🍔 海洋美食商店 Ocean Food Shop（8 款精選美食）</h3>
+                    <p class="text-xs font-bold text-slate-500 mb-4">唔同海洋生物愛吃唔同食物！買定美食投落水族箱，睇佢哋爭食升到 Lv.10！</p>
+                    <div id="food-shop-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                </div>
+
+                <!-- 寵物領養商店 -->
+                <div class="ocean-card rounded-3xl p-5 sm:p-6">
+                    <h3 class="text-base sm:text-lg font-black text-sky-950 mb-1">🐚 海洋寵物領養中心 Ocean Pet Shop</h3>
+                    <p class="text-xs font-bold text-slate-500 mb-4">用闖關賺取嘅金幣領養新夥伴，打造熱鬧海底世界！</p>
+                    <div id="pet-shop-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- 同學海洋寵物與等級排行榜 -->
+            <div id="panel-leaderboard" class="hidden ocean-card rounded-3xl p-4 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black text-sky-950">🏆 海洋寵物與等級風雲榜 Ocean Leaderboard</h2>
+                        <p class="text-xs font-bold text-slate-500">睇下自己同其他同學擁有邊啲海洋生物、邊個養到最高級（Lv.10）！</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <select id="leaderboard-class-filter" onchange="renderLeaderboard()" class="px-3 py-2 rounded-xl border-2 border-sky-200 bg-white text-xs font-black text-sky-900">
+                            <option value="ALL">🌏 全部班別 All Classes</option>
+                            <option value="MY_CLASS">🏫 只看本班 My Class</option>
+                        </select>
+                        <button type="button" onclick="refreshLeaderboardFromCloud()" class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-black text-xs shadow-xs transition">
+                            🔄 刷新同學排名
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 我的排名摘要橫幅 -->
+                <div id="my-rank-banner" class="p-3.5 rounded-2xl bg-gradient-to-r from-sky-100 via-cyan-100 to-teal-100 border-2 border-sky-300 flex flex-wrap items-center justify-between gap-2"></div>
+
+                <!-- 排行榜列表 -->
+                <div id="leaderboard-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. 答題競技場 ==================== -->
+        <section id="game-arena" class="hidden ocean-card rounded-3xl p-4 sm:p-6">
+            <!-- 關卡進度列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <button type="button" onclick="exitStage()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs transition">
+                    ⬅️ 返回關卡 Back
+                </button>
+                <div id="arena-stage-title" class="font-black text-sky-900 text-sm sm:text-base text-center">第一關</div>
+                <div class="flex items-center gap-1.5">
+                    <div class="px-3 py-1 rounded-xl bg-sky-100 text-sky-800 font-black text-xs">
+                        題目 Q: <span id="arena-q-num">1</span> / <span id="arena-q-total">40</span>
+                    </div>
+            <!-- 密碼解鎖區（已移除密碼提示，防止學生偷改） -->
+            <div id="teacher-lock-screen" class="p-6 text-center space-y-4">
+                <div class="text-4xl">🔐</div>
+                <p class="font-black text-slate-800">請輸入老師管理密碼 Enter Teacher PIN</p>
+                <input id="teacher-pin-input" type="password" inputmode="numeric" onkeydown="if(event.key==='Enter') unlockTeacherPanel()" placeholder="輸入密碼 PIN" class="px-4 py-2.5 rounded-xl border-2 border-slate-300 text-center font-black tracking-widest">
+                <div>
+                    <button type="button" onclick="unlockTeacherPanel()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm">解鎖後台 Unlock</button>
+                </div>
+            </div>
+
+            <!-- 解鎖後內容 -->
+            <div id="teacher-dashboard" class="hidden p-5 overflow-y-auto space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+                        <label class="block text-xs font-black text-sky-950">☁️ Google Sheets Apps Script 同步網址：</label>
+                        <div class="flex gap-2">
+                            <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl border border-sky-300 text-xs font-bold">
+                            <button type="button" onclick="saveGasUrl()" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white font-black text-xs">儲存</button>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2">
+                        <label class="block text-xs font-black text-purple-950">🔑 更改老師後台密碼 Change PIN：</label>
+                        <div class="flex gap-2">
+                            <input id="new-teacher-pin-input" type="password" inputmode="numeric" placeholder="輸入新密碼（至少4位）" class="flex-1 px-3 py-2 rounded-xl border border-purple-300 text-xs font-bold">
+                            <button type="button" onclick="saveCustomTeacherPin()" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white font-black text-xs">更新密碼</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 兩大發音按鈕 + 提示 -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-4">
+                    <button type="button" onclick="playCurrentPureSound(true)" class="px-4 sm:px-5 py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 font-black text-sm shadow-md active:translate-y-0.5 transition flex items-center gap-1.5">
+                        <span>🔊</span>
+                        <span>純音素發音 Pure Sound</span>
+                    </button>
+                    <button type="button" onclick="playCurrentWordSound()" class="px-4 sm:px-5 py-3 rounded-2xl bg-gradient-to-b from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-sm shadow-md active:translate-y-0.5 transition flex items-center gap-1.5">
+                        <span>🗣️</span>
+                        <span>音素 + 例字 With Word</span>
+                    </button>
+                    <button type="button" onclick="toggleHintBox()" class="px-3.5 py-3 rounded-2xl bg-white hover:bg-sky-100 text-sky-800 border-2 border-sky-200 font-black text-sm transition">
+                        💡 提示 Hint
+                    </button>
+                </div>
+
+                <!-- 目標音標與拼法數量提示 -->
+                <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white border border-sky-200 shadow-sm">
+                    <span class="text-xs font-black text-slate-600">目標音素 Phoneme：</span>
+                    <span id="arena-phoneme-ipa" class="text-lg sm:text-xl font-black text-rose-600">/æ/</span>
+                    <span id="arena-grapheme-count" class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-black text-xs">共 1 個拼法 (1 grapheme)</span>
+                </div>
+
+                <!-- 可展開的例字提示盒（每個例字一按即讀） -->
+                <div id="hint-box" class="hidden mt-3 max-w-xl mx-auto p-3 rounded-2xl bg-emerald-50/90 border border-emerald-200">
+                    <div class="text-xs font-black text-emerald-900 mb-1.5">標準代表字與例字 Key Word &amp; Examples（點擊例字聽發音）：</div>
+                    <div id="hint-examples-list" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+                </div>
+
+                <div class="mt-2.5 text-[11px] font-bold text-sky-700" id="audio-source-label">
+                    🇬🇧 英式標準發音 British RP Audio
+                </div>
+            </div>
+
+            <!-- 作答說明 -->
+            <div class="text-center mt-4 mb-3">
+                <p class="font-black text-slate-800 text-sm sm:text-base">請點選屬於此音素的<span class="text-rose-600">全部拼法</span>，然後按「提交答案」：</p>
+                <p class="text-xs font-bold text-slate-400">Tap ALL matching graphemes, then click Submit.</p>
+            </div>
+
+            <!-- 8 個拼法選項按鈕 -->
+            <div id="options-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 max-w-3xl mx-auto"></div>
+
+            <!-- 答題結果橫幅 -->
+            <div id="feedback-banner" class="hidden mt-4 max-w-2xl mx-auto p-4 rounded-2xl text-center font-black text-sm sm:text-base"></div>
+
+            <!-- 提交 / 下一題按鈕 -->
+            <div class="mt-5 text-center flex items-center justify-center gap-3">
+                <button id="btn-submit-answer" type="button" onclick="submitAnswer()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white font-black text-base shadow-lg shadow-indigo-500/30 active:translate-y-0.5 transition">
+                    ✅ 提交答案 Submit Answer
+                </button>
+                <button id="btn-next-question" type="button" onclick="nextQuestion()" class="hidden px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-base shadow-lg shadow-emerald-500/30 active:translate-y-0.5 transition">
+                    ➡️ 下一題 Next Question
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== 4. 50 音素發音表彈窗 ==================== -->
+    <div id="modal-rp-chart" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-sky-600 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-black text-base sm:text-lg">📖 Synthetic Phonics 50 音素發音總表</h3>
+                    <p class="text-xs text-sky-100 font-bold">點擊音標播純音素，點擊綠色例字直接聽單字發音！</p>
+                </div>
+                <button type="button" onclick="closeRpChart()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 font-black text-lg">✕</button>
+            </div>
+            <div class="p-3 bg-sky-50 border-b border-sky-100 flex gap-2">
+                <button id="rp-tab-vowels" type="button" onclick="renderRpChartList('vowel')" class="px-4 py-1.5 rounded-xl bg-sky-600 text-white font-black text-xs">🅰️ 24 個元音 Vowels</button>
+                <button id="rp-tab-consonants" type="button" onclick="renderRpChartList('consonant')" class="px-4 py-1.5 rounded-xl bg-white text-sky-900 border border-sky-200 font-black text-xs">🅱️ 26 個輔音 Consonants</button>
+            </div>
+            <div id="rp-chart-body" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. 老師管理後台彈窗 ==================== -->
+    <div id="modal-teacher" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-amber-500 text-slate-950 flex items-center justify-between">
+                <h3 class="font-black text-base sm:text-lg">👩‍🏫 老師教學數據與雲端設定後台</h3>
+                <button type="button" onclick="closeTeacherModal()" class="w-9 h-9 rounded-full bg-black/10 hover:bg-black/20 font-black text-lg">✕</button>
+            </div>
+
+            <!-- 密碼解鎖區 -->
+            <div id="teacher-lock-screen" class="p-6 text-center space-y-4">
+                <div class="text-4xl">🔐</div>
+                <p class="font-black text-slate-800">請輸入老師管理密碼 Teacher PIN：</p>
+                <input id="teacher-pin-input" type="password" onkeydown="if(event.key==='Enter') unlockTeacherPanel()" placeholder="輸入密碼 PIN" class="px-4 py-2.5 rounded-xl border-2 border-slate-300 text-center font-black tracking-widest">
+                <div>
+                    <button type="button" onclick="unlockTeacherPanel()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm">解鎖後台 Unlock</button>
+                </div>
+            </div>
+
+            <!-- 解鎖後內容 -->
+            <div id="teacher-dashboard" class="hidden p-5 overflow-y-auto space-y-5">
+                <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+                    <label class="block text-xs font-black text-sky-950">☁️ Google Sheets Apps Script 同步網址：</label>
+                    <div class="flex gap-2">
+                        <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl border border-sky-300 text-xs font-bold">
+                        <button type="button" onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-black text-xs">儲存 Save</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-black text-slate-800 text-sm">📊 學生學習紀錄（本機及已同步學生）</h4>
+                        <button type="button" onclick="syncFromCloudNow()" class="px-3 py-1 rounded-lg bg-teal-100 text-teal-900 font-black text-xs">🔄 立即同步雲端</button>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 font-black text-slate-700">
+                                <tr>
+                                    <th class="p-2.5">班別</th>
+                                    <th class="p-2.5">姓名</th>
+                                    <th class="p-2.5">積分 ⭐</th>
+                                    <th class="p-2.5">金幣 🪙</th>
+                                    <th class="p-2.5">寵物數 🐠</th>
+                                    <th class="p-2.5">已通關數</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacher-students-tbody" class="divide-y divide-slate-100 font-bold"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 快速補回學生通關與金幣進度 -->
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
+                    <h4 class="text-xs font-black text-amber-950">🛠️ 快速補回學生關卡與金幣（如更換裝置測試時使用）</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <input id="rescue-class" type="text" placeholder="班別 e.g. 1A" class="px-2.5 py-1.5 rounded-xl border border-amber-300 text-xs font-bold">
+                        <input id="rescue-name" type="text" placeholder="姓名 Name" class="px-2.5 py-1.5 rounded-xl border border-amber-300 text-xs font-bold">
+                        <select id="rescue-stage" class="px-2.5 py-1.5 rounded-xl border border-amber-300 text-xs font-bold bg-white">
+                            <option value="s1">第一關通關 (40/40)</option>
+                            <option value="s2">第二關通關 (40/40)</option>
+                            <option value="s3">第三關通關 (40/40)</option>
+                            <option value="s4">第四關通關 (40/40)</option>
+                            <option value="s5">第五關通關 (40/40)</option>
+                            <option value="s6">第六關通關 (40/40)</option>
+                            <option value="s7">第七關通關 (40/40)</option>
+                            <option value="s8">第八關通關 (40/40)</option>
+                        </select>
+                        <input id="rescue-coins" type="number" placeholder="補充金幣 e.g. 200" class="px-2.5 py-1.5 rounded-xl border border-amber-300 text-xs font-bold">
+                    </div>
+                    <button type="button" onclick="applyStudentRescue()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs">✨ 立即補回並同步</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. 自訂提示與確認彈窗（取代 alert/confirm） ==================== -->
+    <div id="custom-toast-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-2 border-sky-100">
+            <div id="toast-icon" class="text-5xl mb-2">🎉</div>
+            <h4 id="toast-title" class="font-black text-lg text-sky-950">提示</h4>
+            <p id="toast-msg" class="text-xs sm:text-sm font-bold text-slate-600 mt-2 whitespace-pre-line"></p>
+            <div id="toast-actions" class="mt-5 flex items-center justify-center gap-3">
+                <button type="button" onclick="closeCustomToast()" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm">知道了 OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 50 個英式 RP 音素資料庫（含全部 50 條原裝影片自動配對 + 精準發音轉寫） ====================
+        const VOWELS_DATA = [
+            { id: 'v1', phoneme: '/æ/', keyWord: 'sat', graphemes: ['a'], examples: ['sat', 'cat', 'apple'], ttsPure: 'æ', videoFiles: ['a_new.mp4', 'a.mp4', 'v1.mp4'] },
+            { id: 'v2', phoneme: '/e/', keyWord: 'egg', graphemes: ['e', 'ea'], examples: ['egg', 'bed', 'head'], ttsPure: 'eh', videoFiles: ['e.mp4', 'v2.mp4'] },
+            { id: 'v3', phoneme: '/ɪ/', keyWord: 'if', graphemes: ['i', 'y'], examples: ['if', 'pig', 'gym'], ttsPure: 'ih', videoFiles: ['i.mp4', 'v3.mp4'] },
+            { id: 'v4', phoneme: '/ɒ/', keyWord: 'on', graphemes: ['o', 'a'], examples: ['on', 'hot', 'wash'], ttsPure: 'ɒ', videoFiles: ['o.mp4', 'v4.mp4'] },
+            { id: 'v5', phoneme: '/ʌ/', keyWord: 'up', graphemes: ['u', 'o', 'ou'], examples: ['up', 'son', 'touch'], ttsPure: 'uh', videoFiles: ['u.mp4', 'v5.mp4'] },
+            { id: 'v6', phoneme: '/ʊ/', keyWord: 'book', graphemes: ['oo', 'u', 'oul'], examples: ['book', 'put', 'could'], ttsPure: 'ʊ', videoFiles: ['u-oo-oul.mp4', 'v6.mp4'] },
+            { id: 'v7', phoneme: '/eɪ/', keyWord: 'rain', graphemes: ['ai', 'ay', 'a_e', 'a'], examples: ['rain', 'day', 'cake', 'baby'], ttsPure: 'ay', videoFiles: ['a-ai-ay-a_e.mp4', 'v7.mp4'] },
+            { id: 'v8', phoneme: '/iː/', keyWord: 'sleep', graphemes: ['ee', 'ea', 'e', 'y', 'ie', 'e_e'], examples: ['sleep', 'eat', 'we', 'happy', 'field', 'these'], ttsPure: 'ee', videoFiles: ['ee-ea-y-e.mp4', 'v8.mp4'] },
+            { id: 'v9', phoneme: '/aɪ/', keyWord: 'find', graphemes: ['i', 'igh', 'ie', 'y', 'i_e'], examples: ['find', 'light', 'pie', 'sky', 'bike'], ttsPure: 'eye', videoFiles: ['igh.mp4', 'v9.mp4'] },
+            { id: 'v10', phoneme: '/əʊ/', keyWord: 'toast', graphemes: ['oa', 'ow', 'o_e', 'o'], examples: ['toast', 'snow', 'bone', 'go'], ttsPure: 'oh', videoFiles: ['o-oa-ow-o_e.mp4', 'v10.mp4'] },
+            { id: 'v11', phoneme: '/uː/', keyWord: 'soon', graphemes: ['oo', 'ue', 'ew', 'u_e'], examples: ['soon', 'blue', 'grew', 'flute'], ttsPure: 'ooo', videoFiles: ['oo-ew-ue-u_e.mp4', 'oo-ew-ue-u_e (1).mp4', 'v11.mp4'] },
+            { id: 'v12', phoneme: '/juː/', keyWord: 'unicorn', graphemes: ['u', 'u_e', 'ew', 'ue'], examples: ['unicorn', 'cute', 'new', 'statue'], ttsPure: 'you', videoFiles: ['u, u_e, ew.mp4', 'v12.mp4'] },
+            { id: 'v13', phoneme: '/aʊ/', keyWord: 'cow', graphemes: ['ow', 'ou'], examples: ['cow', 'house'], ttsPure: 'ow', videoFiles: ['ow-ou.mp4', 'v13.mp4'] },
+            { id: 'v14', phoneme: '/ɔɪ/', keyWord: 'boil', graphemes: ['oi', 'oy'], examples: ['boil', 'toy'], ttsPure: 'oy', videoFiles: ['oi-oy.mp4', 'v14.mp4'] },
+            { id: 'v15', phoneme: '/ɑː/', keyWord: 'park', graphemes: ['ar', 'a'], examples: ['park', 'father'], ttsPure: 'aah', videoFiles: ['ar-a.mp4', 'v15.mp4'] },
+            { id: 'v16', phoneme: '/ɜː/', keyWord: 'her', graphemes: ['er', 'ir', 'ur', 'ear', 'or'], examples: ['her', 'bird', 'turn', 'earth', 'work'], ttsPure: 'er', videoFiles: ['ir-er-ear-ur-or.mp4', 'v16.mp4'] },
+            { id: 'v17', phoneme: '/eə/', keyWord: 'fair', graphemes: ['air', 'are', 'ear', 'ere'], examples: ['fair', 'care', 'bear', 'where'], ttsPure: 'air', videoFiles: ['air-ear-are-ere.mp4', 'v17.mp4'] },
+            { id: 'v18', phoneme: '/ɪə/', keyWord: 'deer', graphemes: ['eer', 'ear', 'ere'], examples: ['deer', 'ear', 'here'], ttsPure: 'ear', videoFiles: ['ear .mp4', 'ear.mp4', 'v18.mp4'] },
+            { id: 'v19', phoneme: '/ɔː/', keyWord: 'born', graphemes: ['or', 'aw', 'au', 'al', 'ore', 'oor'], examples: ['born', 'saw', 'Paul', 'ball', 'door'], ttsPure: 'or', videoFiles: ['or-au-aw-al-ore.mp4', 'v19.mp4'] },
+            { id: 'v20', phoneme: '/ʊə/', keyWord: 'sure', graphemes: ['ure', 'our'], examples: ['sure', 'tour'], ttsPure: 'oor', videoFiles: ['ure.mp4', 'v20.mp4'] },
+            { id: 'v21', phoneme: '/ə/', keyWord: 'about', graphemes: ['a', 'er', 'or', 'ar'], examples: ['about', 'teacher', 'doctor'], ttsPure: 'uh', videoFiles: ['schwa.mp4', 'schwa (2).mp4', 'v21.mp4'] },
+            { id: 'v22', phoneme: '/əl/', keyWord: 'apple', graphemes: ['le', 'el', 'il', 'al'], examples: ['apple', 'camel', 'pencil', 'hospital'], ttsPure: 'ull', videoFiles: ['el, al.mp4', 'v22.mp4'] },
+            { id: 'v23', phoneme: '/aɪə/', keyWord: 'fire', graphemes: ['ire'], examples: ['fire', 'wire'], ttsPure: 'ire', videoFiles: ['ire.mp4', 'v23.mp4'] },
+            { id: 'v24', phoneme: '/aʊə/', keyWord: 'hour', graphemes: ['our', 'ower'], examples: ['hour', 'flower'], ttsPure: 'our', videoFiles: ['our.mp4', 'v24.mp4'] }
+        ];
+
+        const CONSONANTS_DATA = [
+            { id: 'c1', phoneme: '/b/', keyWord: 'bat', graphemes: ['b', 'bb', 'bu'], examples: ['bat', 'rabbit', 'build'], ttsPure: 'buh', videoFiles: ['b.mp4', 'c1.mp4'] },
+            { id: 'c2', phoneme: '/d/', keyWord: 'dog', graphemes: ['d', 'dd', 'ed'], examples: ['dog', 'muddy', 'cleaned'], ttsPure: 'duh', videoFiles: ['d.mp4', 'c2.mp4'] },
+            { id: 'c3', phoneme: '/f/', keyWord: 'fan', graphemes: ['f', 'ff', 'ph'], examples: ['fan', 'puff', 'photo'], ttsPure: 'fff', videoFiles: ['ph-f-ff.mp4', 'f.mp4', 'ff.mp4', 'c3.mp4'] },
+            { id: 'c4', phoneme: '/g/', keyWord: 'go', graphemes: ['g', 'gg', 'gu'], examples: ['go', 'bigger', 'guard'], ttsPure: 'guh', videoFiles: ['g.mp4', 'c4.mp4'] },
+            { id: 'c5', phoneme: '/h/', keyWord: 'hen', graphemes: ['h'], examples: ['hen', 'hat'], ttsPure: 'huh', videoFiles: ['h.mp4', 'c5.mp4'] },
+            { id: 'c6', phoneme: '/dʒ/', keyWord: 'jam', graphemes: ['j', 'g', 'ge', 'dge'], examples: ['jam', 'giant', 'cage', 'fridge'], ttsPure: 'juh', videoFiles: ['j-dge-ge-g.mp4', 'j.mp4', 'c6.mp4'] },
+            { id: 'c7', phoneme: '/k/', keyWord: 'cat', graphemes: ['c', 'k', 'ck'], examples: ['cat', 'kit', 'duck'], ttsPure: 'kuh', videoFiles: ['ck.mp4', 'k.mp4', 'c.mp4', 'c7.mp4'] },
+            { id: 'c8', phoneme: '/l/', keyWord: 'log', graphemes: ['l', 'll'], examples: ['log', 'letter', 'call'], ttsPure: 'lll', videoFiles: ['l.mp4', 'll.mp4', 'c8.mp4'] },
+            { id: 'c9', phoneme: '/m/', keyWord: 'mop', graphemes: ['m', 'mm', 'mb'], examples: ['mop', 'hammer', 'climb'], ttsPure: 'mmm', videoFiles: ['m.mp4', 'c9.mp4'] },
+            { id: 'c10', phoneme: '/n/', keyWord: 'net', graphemes: ['n', 'nn', 'kn'], examples: ['net', 'funny', 'know'], ttsPure: 'nnn', videoFiles: ['n_new.mp4', 'n.mp4', 'c10.mp4'] },
+            { id: 'c11', phoneme: '/ŋ/', keyWord: 'ring', graphemes: ['ng'], examples: ['ring', 'sing'], ttsPure: 'ng', videoFiles: ['ng.mp4', 'c11.mp4'] },
+            { id: 'c12', phoneme: '/p/', keyWord: 'pen', graphemes: ['p', 'pp'], examples: ['pen', 'happy'], ttsPure: 'puh', videoFiles: ['p.mp4', 'c12.mp4'] },
+            { id: 'c13', phoneme: '/kw/', keyWord: 'queen', graphemes: ['qu'], examples: ['queen', 'quick'], ttsPure: 'kwuh', videoFiles: ['qu.mp4', 'c13.mp4'] },
+            { id: 'c14', phoneme: '/r/', keyWord: 'rug', graphemes: ['r', 'rr', 'wr'], examples: ['rug', 'carry', 'write'], ttsPure: 'rrr', videoFiles: ['r-rr-wr.mp4', 'r.mp4', 'c14.mp4'] },
+            { id: 'c15', phoneme: '/s/', keyWord: 'sun', graphemes: ['s', 'ss', 'c', 'ce', 'se'], examples: ['sun', 'dress', 'city', 'face', 'house'], ttsPure: 'sss', videoFiles: ['c-ce-s-se-ss.mp4', 's-1.mp4', 's.mp4', 'c15.mp4'] },
+            { id: 'c16', phoneme: '/t/', keyWord: 'tap', graphemes: ['t', 'tt', 'ed', 'te'], examples: ['tap', 'butter', 'jumped', 'taste'], ttsPure: 'tuh', videoFiles: ['t.mp4', 'c16.mp4'] },
+            { id: 'c17', phoneme: '/v/', keyWord: 'van', graphemes: ['v', 've'], examples: ['van', 'violin', 'have'], ttsPure: 'vvv', videoFiles: ['v.mp4', 'c17.mp4'] },
+            { id: 'c18', phoneme: '/w/', keyWord: 'wig', graphemes: ['w', 'wh'], examples: ['wig', 'water', 'what'], ttsPure: 'wuh', videoFiles: ['w.mp4', 'wh.mp4', 'c18.mp4'] },
+            { id: 'c19', phoneme: '/ks/', keyWord: 'box', graphemes: ['x'], examples: ['box', 'fox'], ttsPure: 'ks', videoFiles: ['x.mp4', 'c19.mp4'] },
+            { id: 'c20', phoneme: '/j/', keyWord: 'yes', graphemes: ['y'], examples: ['yes', 'yellow'], ttsPure: 'yuh', videoFiles: ['y_new.mp4', 'y.mp4', 'c20.mp4'] },
+            { id: 'c21', phoneme: '/z/', keyWord: 'zip', graphemes: ['z', 'zz'], examples: ['zip', 'zero', 'buzz'], ttsPure: 'zzz', videoFiles: ['z.mp4', 'zz.mp4', 'c21.mp4'] },
+            { id: 'c22', phoneme: '/tʃ/', keyWord: 'chip', graphemes: ['ch', 'tch', 'tu'], examples: ['chip', 'catch', 'picture'], ttsPure: 'ch', videoFiles: ['ch_new (1).mp4', 'ch_new.mp4', 'c22.mp4'] },
+            { id: 'c23', phoneme: '/ʃ/', keyWord: 'shop', graphemes: ['sh', 's', 'ti', 'ss', 'ci'], examples: ['shop', 'sure', 'dictation', 'magician'], ttsPure: 'shh', videoFiles: ['sh-ci-ti.mp4', 'sh.mp4', 'c23.mp4'] },
+            { id: 'c24', phoneme: '/θ/', keyWord: 'thin', graphemes: ['th'], examples: ['thin', 'thumb'], ttsPure: 'th', videoFiles: ['th_unvoiced.mp4', 'c24.mp4'] },
+            { id: 'c25', phoneme: '/ð/', keyWord: 'then', graphemes: ['th'], examples: ['then', 'mother'], ttsPure: 'theh', videoFiles: ['th_voiced.mp4', 'c25.mp4'] },
+            { id: 'c26', phoneme: '/ʒ/', keyWord: 'treasure', graphemes: ['s'], examples: ['treasure', 'television'], ttsPure: 'zhe', videoFiles: ['s-si.mp4', 'c26.mp4'] }
+        ];
+
+        const ALL_PHONEMES = [...VOWELS_DATA, ...CONSONANTS_DATA];
+        const ALL_GRAPHEME_DISTRACTORS = Array.from(new Set(ALL_PHONEMES.flatMap(p => p.graphemes)));
+
+        const STAGES = [
+            { id: 's1', icon: '🐚', titleZh: '第一關：元音順序點選', titleEn: 'Stage 1: Vowels (In Order)', desc: '按順序熟習 24 個英式元音與嘴型', descEn: 'Learn 24 British RP vowels in order', pool: 'vowel', shuffle: false, rewardCoins: 5, rewardScore: 10 },
+            { id: 's2', icon: '🪸', titleZh: '第二關：元音隨機挑戰', titleEn: 'Stage 2: Vowels (Random)', desc: '隨機聆聽 24 個元音並配對全部拼法', descEn: 'Random vowel listening & grapheme matching', pool: 'vowel', shuffle: true, rewardCoins: 6, rewardScore: 12 },
+            { id: 's3', icon: '🦀', titleZh: '第三關：輔音順序點選', titleEn: 'Stage 3: Consonants (In Order)', desc: '按順序掌握 26 個英式輔音清濁發音', descEn: 'Master 26 British RP consonants in order', pool: 'consonant', shuffle: false, rewardCoins: 5, rewardScore: 10 },
+            { id: 's4', icon: '🐙', titleZh: '第四關：輔音隨機挑戰', titleEn: 'Stage 4: Consonants (Random)', desc: '隨機聆聽 26 個輔音並找出所有拼法', descEn: 'Random consonant listening challenge', pool: 'consonant', shuffle: true, rewardCoins: 6, rewardScore: 12 },
+            { id: 's5', icon: '🐡', titleZh: '第五關：海底珊瑚大混戰 I', titleEn: 'Stage 5: Ocean Mix I', desc: '50 個元音及輔音混合隨機特訓', descEn: 'Mixed 50 phonemes training round I', pool: 'all', shuffle: true, rewardCoins: 8, rewardScore: 15 },
+            { id: 's6', icon: '🐢', titleZh: '第六關：深海海龜大混戰 II', titleEn: 'Stage 6: Deep Sea Mix II', desc: '進階全音素聽辨與多拼法配對', descEn: 'Advanced all-phoneme listening round II', pool: 'all', shuffle: true, rewardCoins: 8, rewardScore: 15 },
+            { id: 's7', icon: '🦈', titleZh: '第七關：鯨鯊速度挑戰 III', titleEn: 'Stage 7: Whale Shark III', desc: '全音庫高階綜合測試，贏取雙倍金幣', descEn: 'High-reward comprehensive phonics test', pool: 'all', shuffle: true, rewardCoins: 10, rewardScore: 20 },
+            { id: 's8', icon: '👑', titleZh: '第八關：海洋拼讀大師終極試', titleEn: 'Stage 8: Ocean Master Final', desc: '終極 50 音素全能大師畢業挑戰！', descEn: 'Ultimate 50-phoneme graduation challenge!', pool: 'all', shuffle: true, rewardCoins: 12, rewardScore: 25 }
+        ];
+
+        const PET_CATALOG = [
+            { id: 'clownfish', icon: '🐠', nameZh: '小丑魚', nameEn: 'Clownfish', price: 30, favFoods: ['kelp', 'shrimp', 'cake'], dietZh: '海藻、小蝦、蛋糕' },
+            { id: 'puffer', icon: '🐡', nameZh: '河豚寶寶', nameEn: 'Pufferfish', price: 50, favFoods: ['kelp', 'clam', 'crab_burger', 'cake'], dietZh: '海藻、貝肉、蟹堡、蛋糕' },
+            { id: 'crab', icon: '🦀', nameZh: '寄居小蟹', nameEn: 'Coral Crab', price: 70, favFoods: ['kelp', 'clam', 'squid', 'cake'], dietZh: '海藻、貝肉、魷魚、蛋糕' },
+            { id: 'octopus', icon: '🐙', nameZh: '章魚博士', nameEn: 'Octopus', price: 100, favFoods: ['shrimp', 'clam', 'crab_burger', 'lobster', 'cake'], dietZh: '小蝦、貝肉、蟹堡、龍蝦、蛋糕' },
+            { id: 'turtle', icon: '🐢', nameZh: '綠海龜', nameEn: 'Sea Turtle', price: 140, favFoods: ['kelp', 'squid', 'salmon', 'cake'], dietZh: '海藻、魷魚、三文魚、蛋糕' },
+            { id: 'dolphin', icon: '🐬', nameZh: '粉紅海豚', nameEn: 'Dolphin', price: 180, favFoods: ['shrimp', 'squid', 'salmon', 'cake'], dietZh: '小蝦、魷魚、三文魚、蛋糕' },
+            { id: 'shark', icon: '🦈', nameZh: '微笑鯨鯊', nameEn: 'Whale Shark', price: 240, favFoods: ['shrimp', 'squid', 'salmon', 'lobster', 'cake'], dietZh: '小蝦、魷魚、三文魚、龍蝦、蛋糕' },
+            { id: 'whale', icon: '🐋', nameZh: '皇家藍鯨', nameEn: 'Blue Whale', price: 320, favFoods: ['shrimp', 'crab_burger', 'salmon', 'lobster', 'cake'], dietZh: '小蝦、蟹堡、三文魚、龍蝦、蛋糕' }
+        ];
+
+        const FOOD_CATALOG = [
+            { id: 'kelp', icon: '🌿', nameZh: '海藻脆片', nameEn: 'Kelp Crisps', price: 10, exp: 18, happiness: 10 },
+            { id: 'shrimp', icon: '🦐', nameZh: '鮮甜小蝦米', nameEn: 'Sweet Shrimp', price: 15, exp: 24, happiness: 12 },
+            { id: 'clam', icon: '🦪', nameZh: '珍珠貝肉', nameEn: 'Pearl Clam', price: 20, exp: 30, happiness: 15 },
+            { id: 'crab_burger', icon: '🦀', nameZh: '蟹肉漢堡', nameEn: 'Crab Burger', price: 25, exp: 36, happiness: 18 },
+            { id: 'squid', icon: '🦑', nameZh: '香烤魷魚圈', nameEn: 'Grilled Squid', price: 30, exp: 42, happiness: 20 },
+            { id: 'salmon', icon: '🍣', nameZh: '三文魚壽司', nameEn: 'Salmon Sushi', price: 35, exp: 48, happiness: 22 },
+            { id: 'lobster', icon: '🦞', nameZh: '皇家龍蝦大餐', nameEn: 'Royal Lobster', price: 45, exp: 60, happiness: 25 },
+            { id: 'cake', icon: '🎂', nameZh: '海星派對蛋糕', nameEn: 'Starfish Cake', price: 60, exp: 75, happiness: 30 }
+        ];
+
+        // 10 級成長經驗值門檻（Lv.1 至 Lv.10）
+        const LEVEL_THRESHOLDS = [0, 30, 70, 120, 180, 260, 360, 480, 630, 830];
+        const MAX_PET_LEVEL = 10;
+
+        function getPetLevelInfo(totalExp) {
+            const exp = Math.max(0, Number(totalExp) || 0);
+            let level = 1;
+            for (let i = LEVEL_THRESHOLDS.length - 1; i >= 0; i--) {
+                if (exp >= LEVEL_THRESHOLDS[i]) {
+                    level = i + 1;
+                    break;
+                }
+            }
+            if (level >= MAX_PET_LEVEL) {
+                return {
+                    level: MAX_PET_LEVEL,
+                    exp,
+                    currentLevelExp: exp - LEVEL_THRESHOLDS[MAX_PET_LEVEL - 1],
+                    nextLevelNeed: 0,
+                    remainingExp: 0,
+                    progressPct: 100,
+                    isMax: true
+                };
+            }
+            const baseExp = LEVEL_THRESHOLDS[level - 1];
+            const nextExp = LEVEL_THRESHOLDS[level];
+            const currentLevelExp = exp - baseExp;
+            const nextLevelNeed = nextExp - baseExp;
+            const remainingExp = Math.max(1, nextExp - exp);
+            const progressPct = Math.min(100, Math.max(4, Math.round((currentLevelExp / nextLevelNeed) * 100)));
+            return {
+                level,
+                exp,
+                currentLevelExp,
+                nextLevelNeed,
+                remainingExp,
+                progressPct,
+                isMax: false
+            };
+        }
+
+        const QUESTIONS_PER_STAGE = 40;
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx22c7j-bE83nDlKO_OuZg09jOW9ETmokOyWrNcgjrF5PPTf4UJ99__7rNsXm273vxj/exec';
+        const DEFAULT_TEACHER_PIN = '8624';
+        const STORAGE_KEY_STUDENTS = 'phonics_ocean_students_v3';
+        const STORAGE_KEY_CURRENT = 'phonics_ocean_current_v3';
+        const STORAGE_KEY_GAS = 'phonics_ocean_gas_url_v3';
+        const STORAGE_KEY_TEACHER_PIN = 'phonics_ocean_teacher_pin_v3';
+
+        let currentStudent = null;
+        let activeStage = null;
+        let questionQueue = [];
+        let currentQuestionIndex = 0;
+        let selectedGraphemes = new Set();
+        let stageCorrectCount = 0;
+        let activeVideoAvailable = false;
+        let videoLoadToken = 0;
+        let selectedFoodId = null;
+        let secretDolphinTapCount = 0;
+        let secretDolphinTapTimer = null;
+
+        // ==================== 頁面啟動與資料持久化 / 雲端同步 ====================
+        window.onload = function () {
+            recoverLegacyLocalData();
+            updateCloudStatusBadge();
+            const savedSession = localStorage.getItem(STORAGE_KEY_CURRENT) || findLegacyCurrentSession();
+            if (savedSession) {
+                try {
+                    const parsed = typeof savedSession === 'string' ? JSON.parse(savedSession) : savedSession;
+                    if (parsed && parsed.className && parsed.studentName) {
+                        const all = getAllStudentsMap();
+                        const key = makeStudentKey(parsed.className, parsed.studentName);
+                        currentStudent = mergeStudentRecords(all[key], parsed);
+                        saveCurrentStudentProgress();
+                        document.getElementById('input-class').value = currentStudent.className;
+                        document.getElementById('input-name').value = currentStudent.studentName;
+                        enterLobby();
+                        pullStudentFromGoogleSheets(currentStudent.className, currentStudent.studentName);
+                    }
+                } catch (e) {
+                    console.warn('Session restore skipped:', e);
+                }
+            }
+            // 若老師使用專屬書籤網址 ?teacher=1，自動彈出後台密碼鎖
+            try {
+                if (new URLSearchParams(window.location.search).get('teacher') === '1') {
+                    openTeacherModal();
+                }
+            } catch (e) {}
+        };
+        // ==================== 老師管理後台（秘密入口 + 隱藏密碼） ====================
+        function handleSecretTeacherTap() {
+            secretDolphinTapCount++;
+            clearTimeout(secretDolphinTapTimer);
+            if (secretDolphinTapCount >= 5) {
+                secretDolphinTapCount = 0;
+                openTeacherModal();
+                return;
+            }
+            secretDolphinTapTimer = setTimeout(() => {
+                secretDolphinTapCount = 0;
+            }, 2200);
+        }
+
+        function getTeacherPin() {
+            return (localStorage.getItem(STORAGE_KEY_TEACHER_PIN) || DEFAULT_TEACHER_PIN).trim();
+        }
+
+        function openTeacherModal() {
+            document.getElementById('modal-teacher').classList.remove('hidden');
+            document.getElementById('teacher-lock-screen').classList.remove('hidden');
+            document.getElementById('teacher-dashboard').classList.add('hidden');
+            document.getElementById('teacher-pin-input').value = '';
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('modal-teacher').classList.add('hidden');
+        }
+
+        function unlockTeacherPanel() {
+            const pin = document.getElementById('teacher-pin-input').value.trim();
+            if (pin !== getTeacherPin()) {
+                showToast('密碼錯誤', '請輸入正確的老師管理密碼。', '🔒');
+                return;
+            }
+            document.getElementById('teacher-lock-screen').classList.add('hidden');
+            document.getElementById('teacher-dashboard').classList.remove('hidden');
+            document.getElementById('gas-url-input').value = getGasUrl();
+            renderTeacherStudentsTable();
+        }
+
+        function saveCustomTeacherPin() {
+            const newPin = document.getElementById('new-teacher-pin-input').value.trim();
+            if (newPin.length < 4) {
+                showToast('密碼太短', '請輸入至少 4 位數字或英文作為新密碼。', '🔑');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY_TEACHER_PIN, newPin);
+            document.getElementById('new-teacher-pin-input').value = '';
+            showToast('密碼已更新 PIN Updated!', '老師後台管理密碼已成功更改！', '🔐');
+        }
+
+        function getAllStudentsMap() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_STUDENTS);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function mergeStudentRecords(baseRec, newRec) {
+            if (!baseRec) return JSON.parse(JSON.stringify(newRec));
+            if (!newRec) return JSON.parse(JSON.stringify(baseRec));
+
+            const mergedProgress = { ...(baseRec.stageProgress || {}) };
+            Object.entries(newRec.stageProgress || {}).forEach(([k, v]) => {
+                mergedProgress[k] = Math.max(Number(mergedProgress[k]) || 0, Number(v) || 0);
+            });
+
+            const basePets = Array.isArray(baseRec.pets) ? baseRec.pets : [];
+            const newPets = Array.isArray(newRec.pets) ? newRec.pets : [];
+            const longerPets = newPets.length >= basePets.length ? newPets : basePets;
+            const shorterPets = newPets.length >= basePets.length ? basePets : newPets;
+            const mergedPets = longerPets.map((p, idx) => {
+                const other = shorterPets[idx];
+                if (!other || other.id !== p.id) {
+                    return { id: p.id || 'clownfish', happiness: Number(p.happiness) || 85, exp: Number(p.exp) || 0 };
+                }
+                return {
+                    id: p.id || 'clownfish',
+                    happiness: Math.max(Number(p.happiness) || 85, Number(other.happiness) || 85),
+                    exp: Math.max(Number(p.exp) || 0, Number(other.exp) || 0)
+                };
+            });
+
+            const mergedFoodBag = { ...(baseRec.foodBag || {}) };
+            Object.entries(newRec.foodBag || {}).forEach(([k, v]) => {
+                mergedFoodBag[k] = Math.max(Number(mergedFoodBag[k]) || 0, Number(v) || 0);
+            });
+
+            return {
+                className: (newRec.className || baseRec.className || '').toUpperCase(),
+                studentName: newRec.studentName || baseRec.studentName || '',
+                coins: Math.max(Number(baseRec.coins) || 0, Number(newRec.coins) || 0),
+                score: Math.max(Number(baseRec.score) || 0, Number(newRec.score) || 0),
+                pets: mergedPets.length > 0 ? mergedPets : [{ id: 'clownfish', happiness: 90, exp: 0 }],
+                foodBag: Object.keys(mergedFoodBag).length > 0 ? mergedFoodBag : { kelp: 2, shrimp: 1 },
+                stageProgress: mergedProgress,
+                mistakes: { ...(baseRec.mistakes || {}), ...(newRec.mistakes || {}) }
+            };
+        }
+
+        function recoverLegacyLocalData() {
+            try {
+                const currentMap = getAllStudentsMap();
+                let changed = false;
+                ['phonics_ocean_students_v1', 'phonics_ocean_students_v2', 'phonics_students'].forEach(oldKey => {
+                    const raw = localStorage.getItem(oldKey);
+                    if (!raw) return;
+                    const oldData = JSON.parse(raw);
+                    if (oldData && typeof oldData === 'object') {
+                        Object.values(oldData).forEach(st => {
+                            if (st && st.className && st.studentName) {
+                                const k = makeStudentKey(st.className, st.studentName);
+                                currentMap[k] = mergeStudentRecords(currentMap[k], st);
+                                changed = true;
+                            }
+                        });
+                    }
+                });
+                if (changed) {
+                    localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(currentMap));
+                }
+            } catch (e) {}
+        }
+
+        function findLegacyCurrentSession() {
+            return localStorage.getItem('phonics_ocean_current_v2') || localStorage.getItem('phonics_ocean_current_v1') || null;
+        }
+
+        function getGasUrl() {
+            const saved = (localStorage.getItem(STORAGE_KEY_GAS) || '').trim();
+            if (saved && saved.startsWith('https://script.google.com/') && !saved.includes('AKfycbxPlaceholder')) {
+                return saved;
+            }
+            return DEFAULT_GAS_URL;
+        }
+
+        function isGasConfigured() {
+            const url = getGasUrl();
+            return url.startsWith('https://script.google.com/') && !url.includes('AKfycbxPlaceholder');
+        }
+
+        function updateCloudStatusBadge() {
+            const textEl = document.getElementById('cloud-status-text');
+            if (!textEl) return;
+            textEl.textContent = isGasConfigured()
+                ? '已連接 Google Sheets 雲端同步 Cloud Synced'
+                : '本機自動儲存模式已就緒 Local Auto-Save Ready';
+        }
+
+        function saveCurrentStudentProgress() {
+            if (!currentStudent) return;
+            const all = getAllStudentsMap();
+            const key = makeStudentKey(currentStudent.className, currentStudent.studentName);
+            all[key] = currentStudent;
+            localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(all));
+            localStorage.setItem(STORAGE_KEY_CURRENT, JSON.stringify(currentStudent));
+            updateHudDisplay();
+            pushStudentToGoogleSheets(currentStudent);
+        }
+
+        function pushStudentToGoogleSheets(student) {
+            if (!isGasConfigured() || !student) return;
+            try {
+                fetch(getGasUrl(), {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'upsert', student })
+                }).catch(() => {});
+            } catch (e) {}
+        }
+
+        async function pullStudentFromGoogleSheets(className, studentName) {
+            if (!isGasConfigured()) return;
+            try {
+                const res = await fetch(`${getGasUrl()}?action=getAll&t=${Date.now()}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (Array.isArray(data.students) ? data.students : []);
+                if (list.length === 0) return;
+
+                const all = getAllStudentsMap();
+                list.forEach(st => {
+                    if (st && st.className && st.studentName) {
+                        const k = makeStudentKey(st.className, st.studentName);
+                        all[k] = mergeStudentRecords(all[k], st);
+                    }
+                });
+                localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(all));
+
+                if (currentStudent && className && studentName) {
+                    const myKey = makeStudentKey(className, studentName);
+                    if (all[myKey]) {
+                        currentStudent = mergeStudentRecords(currentStudent, all[myKey]);
+                        localStorage.setItem(STORAGE_KEY_CURRENT, JSON.stringify(currentStudent));
+                        updateHudDisplay();
+                        renderStagesMenu();
+                        renderAquariumAndShop();
+                    }
+                }
+                const lbPanel = document.getElementById('panel-leaderboard');
+                if (lbPanel && !lbPanel.classList.contains('hidden')) {
+                    renderLeaderboard();
+                }
+            } catch (e) {}
+        }
+
+        function handleLogin(event) {
+            if (event) event.preventDefault();
+            unlockMediaOnGesture();
+            const classInput = document.getElementById('input-class');
+            const nameInput = document.getElementById('input-name');
+            const className = (classInput ? classInput.value : '').trim().toUpperCase();
+            const studentName = (nameInput ? nameInput.value : '').trim();
+
+            if (!className || !studentName) {
+                showToast('請輸入班別及姓名', '請填寫你的班別（例如 1A）同姓名再開始冒險！', '📝');
+                return;
+            }
+
+            const all = getAllStudentsMap();
+            const key = makeStudentKey(className, studentName);
+            const defaultProfile = {
+                className,
+                studentName,
+                coins: 30,
+                score: 0,
+                pets: [{ id: 'clownfish', happiness: 90, exp: 0 }],
+                foodBag: { kelp: 2, shrimp: 1 },
+                stageProgress: {},
+                mistakes: {}
+            };
+
+            currentStudent = all[key] ? mergeStudentRecords(defaultProfile, all[key]) : defaultProfile;
+            saveCurrentStudentProgress();
+            enterLobby();
+            pullStudentFromGoogleSheets(className, studentName);
+        }
+
+        function unlockMediaOnGesture() {
+            try {
+                if ('speechSynthesis' in window) {
+                    const u = new SpeechSynthesisUtterance('');
+                    u.volume = 0;
+                    window.speechSynthesis.speak(u);
+                }
+            } catch (e) {}
+        }
+
+        function enterLobby() {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('game-arena').classList.add('hidden');
+            document.getElementById('view-stages').classList.remove('hidden');
+            document.getElementById('student-hud').classList.remove('hidden');
+            updateHudDisplay();
+            renderStagesMenu();
+            renderAquariumAndShop();
+        }
+
+        function logoutStudent() {
+            stopAllAudioPlayback();
+            localStorage.removeItem(STORAGE_KEY_CURRENT);
+            currentStudent = null;
+            document.getElementById('student-hud').classList.add('hidden');
+            document.getElementById('view-stages').classList.add('hidden');
+            document.getElementById('game-arena').classList.add('hidden');
+            document.getElementById('view-login').classList.remove('hidden');
+        }
+
+        function updateHudDisplay() {
+            if (!currentStudent) return;
+            document.getElementById('hud-name').textContent = `${currentStudent.className} ${currentStudent.studentName}`;
+            document.getElementById('hud-coins').textContent = currentStudent.coins || 0;
+            document.getElementById('hud-score').textContent = currentStudent.score || 0;
+            document.getElementById('pet-count-badge').textContent = (currentStudent.pets || []).length;
+            const tankCoins = document.getElementById('tank-coins');
+            if (tankCoins) tankCoins.textContent = currentStudent.coins || 0;
+        }
+
+        function switchLobbyTab(tab) {
+            const isStages = tab === 'stages';
+            const isAquarium = tab === 'aquarium';
+            const isLeaderboard = tab === 'leaderboard';
+
+            document.getElementById('panel-stages').classList.toggle('hidden', !isStages);
+            document.getElementById('panel-aquarium').classList.toggle('hidden', !isAquarium);
+            document.getElementById('panel-leaderboard').classList.toggle('hidden', !isLeaderboard);
+
+            const activeCls = 'px-4 sm:px-5 py-2.5 rounded-2xl bg-sky-600 text-white font-black text-xs sm:text-sm shadow-md transition';
+            const inactiveCls = 'px-4 sm:px-5 py-2.5 rounded-2xl bg-white/90 hover:bg-white text-sky-900 font-black text-xs sm:text-sm border-2 border-sky-200 transition';
+
+            document.getElementById('tab-btn-stages').className = isStages ? activeCls : inactiveCls;
+            document.getElementById('tab-btn-aquarium').className = isAquarium ? activeCls : inactiveCls;
+            document.getElementById('tab-btn-leaderboard').className = isLeaderboard ? activeCls : inactiveCls;
+
+            if (isAquarium) {
+                renderAquariumAndShop();
+                startTankSimulation();
+            } else {
+                stopTankSimulation();
+            }
+            if (isLeaderboard) {
+                renderLeaderboard();
+                refreshLeaderboardFromCloud(true);
+            }
+        }
+
+        // ==================== 8 大關卡與答題系統 ====================
+        function renderStagesMenu() {
+            const grid = document.getElementById('stages-grid');
+            if (!grid) return;
+            const progress = currentStudent?.stageProgress || {};
+            grid.innerHTML = STAGES.map(st => {
+                const best = Number(progress[st.id]) || 0;
+                const cleared = best >= QUESTIONS_PER_STAGE;
+                const inProgress = best > 0 && best < QUESTIONS_PER_STAGE;
+                const badgeHtml = cleared
+                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs">👑 通關 Clear</span>'
+                    : inProgress
+                        ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-xs">▶️ 繼續第 ${best + 1} 題</span>`
+                        : '<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 font-black text-xs">🆕 開始 Start</span>';
+
+                return `
+                    <button type="button" onclick="startStage('${st.id}')" class="p-4 sm:p-5 rounded-3xl bg-white hover:bg-sky-50/90 border-2 ${cleared ? 'border-emerald-300' : 'border-sky-200'} text-left shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-3xl">${st.icon}</span>
+                                ${badgeHtml}
+                            </div>
+                            <h3 class="font-black text-sky-950 text-base sm:text-lg">${st.titleZh}</h3>
+                            <div class="text-xs font-bold text-teal-700">${st.titleEn}</div>
+                            <p class="text-xs font-bold text-slate-500 mt-1.5">${st.desc}</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-black">
+                            <span class="text-amber-600">+${st.rewardCoins} 🪙 / +${st.rewardScore} ⭐ per Q</span>
+                            <span class="text-sky-700">進度：${Math.min(best, QUESTIONS_PER_STAGE)} / ${QUESTIONS_PER_STAGE}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildStageQuestions(stage) {
+            const basePool = stage.pool === 'vowel'
+                ? VOWELS_DATA
+                : stage.pool === 'consonant'
+                    ? CONSONANTS_DATA
+                    : ALL_PHONEMES;
+            const list = [];
+            while (list.length < QUESTIONS_PER_STAGE) {
+                const batch = stage.shuffle ? shuffleArray(basePool) : [...basePool];
+                for (const item of batch) {
+                    if (list.length < QUESTIONS_PER_STAGE) {
+                        list.push(item);
+                    }
+                }
+            }
+            return list;
+        }
+
+        function startStage(stageId, forceRestart = false) {
+            unlockMediaOnGesture();
+            const stage = STAGES.find(s => s.id === stageId);
+            if (!stage || !currentStudent) return;
+
+            activeStage = stage;
+            questionQueue = buildStageQuestions(stage);
+            currentStudent.stageProgress = currentStudent.stageProgress || {};
+            const savedDone = Number(currentStudent.stageProgress[stageId]) || 0;
+
+            if (!forceRestart && savedDone > 0 && savedDone < QUESTIONS_PER_STAGE) {
+                currentQuestionIndex = savedDone;
+            } else {
+                currentQuestionIndex = 0;
+            }
+            stageCorrectCount = 0;
+
+            document.getElementById('view-stages').classList.add('hidden');
+            document.getElementById('game-arena').classList.remove('hidden');
+            document.getElementById('arena-stage-title').textContent = `${stage.icon} ${stage.titleZh} | ${stage.titleEn}`;
+            renderCurrentQuestion();
+        }
+
+        function restartCurrentStage() {
+            if (!activeStage) return;
+            openConfirmModal(
+                '重新開始本關？Restart Stage?',
+                '確定要由第 1 題重新開始練習嗎？（已通關紀錄不會被清除）',
+                () => startStage(activeStage.id, true)
+            );
+        }
+
+        function exitStage() {
+            stopAllAudioPlayback();
+            document.getElementById('game-arena').classList.add('hidden');
+            document.getElementById('view-stages').classList.remove('hidden');
+            renderStagesMenu();
+            updateHudDisplay();
+        }
+
+        function renderExampleButtonsHtml(examples) {
+            return (examples || []).map(word => {
+                const escaped = String(word).replace(/'/g, "\\'");
+                return `<button type="button" onclick="event.stopPropagation(); speakBritishWord('${escaped}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-100 hover:bg-emerald-200 active:scale-95 text-emerald-950 border border-emerald-300 font-black text-xs transition"><span>🔊</span><span>${word}</span></button>`;
+            }).join(' ');
+        }
+
+        function renderCurrentQuestion() {
+            const q = questionQueue[currentQuestionIndex];
+            if (!q) return;
+
+            selectedGraphemes.clear();
+            document.getElementById('arena-q-num').textContent = currentQuestionIndex + 1;
+            document.getElementById('arena-q-total').textContent = QUESTIONS_PER_STAGE;
+            const pct = Math.round(((currentQuestionIndex + 1) / QUESTIONS_PER_STAGE) * 100);
+            document.getElementById('arena-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('arena-phoneme-ipa').textContent = q.phoneme;
+            const gCount = q.graphemes.length;
+            document.getElementById('arena-grapheme-count').textContent = `共 ${gCount} 個拼法 (${gCount} grapheme${gCount > 1 ? 's' : ''})`;
+
+            document.getElementById('hint-box').classList.add('hidden');
+            document.getElementById('hint-examples-list').innerHTML = renderExampleButtonsHtml(q.examples);
+
+            const fb = document.getElementById('feedback-banner');
+            fb.classList.add('hidden');
+            fb.innerHTML = '';
+
+            document.getElementById('btn-submit-answer').classList.remove('hidden');
+            document.getElementById('btn-next-question').classList.add('hidden');
+
+            // 產生 8 個拼法選項（包含全部正確拼法 + 隨機干擾項）
+            const correctSet = new Set(q.graphemes);
+            const distractors = shuffleArray(ALL_GRAPHEME_DISTRACTORS.filter(g => !correctSet.has(g))).slice(0, Math.max(0, 8 - q.graphemes.length));
+            const options = shuffleArray([...q.graphemes, ...distractors]);
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = options.map(g => `
+                <button type="button" data-grapheme="${g}" onclick="toggleGraphemeOption('${g}', this)"
+                    class="grapheme-btn py-3.5 sm:py-4 px-3 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 font-black text-xl sm:text-2xl text-slate-800">
+                    ${g}
+                </button>
+            `).join('');
+
+            loadAndPlayQuestionMedia(q);
+        }
+
+        function toggleGraphemeOption(grapheme, btnEl) {
+            if (document.getElementById('btn-submit-answer').classList.contains('hidden')) return;
+            if (selectedGraphemes.has(grapheme)) {
+                selectedGraphemes.delete(grapheme);
+                btnEl.classList.remove('grapheme-selected');
+            } else {
+                selectedGraphemes.add(grapheme);
+                btnEl.classList.add('grapheme-selected');
+            }
+        }
+
+        function toggleHintBox() {
+            document.getElementById('hint-box').classList.toggle('hidden');
+        }
+
+        function submitAnswer() {
+            if (selectedGraphemes.size === 0) {
+                showToast('請先點選拼法！', '請至少點選一個屬於此音素的拼法按鈕，再按「提交答案」！', '👆');
+                return;
+            }
+            const q = questionQueue[currentQuestionIndex];
+            const correctSet = new Set(q.graphemes);
+            const isCorrect = selectedGraphemes.size === correctSet.size && [...correctSet].every(g => selectedGraphemes.has(g));
+
+            document.querySelectorAll('#options-grid button').forEach(btn => {
+                const g = btn.getAttribute('data-grapheme');
+                btn.classList.remove('grapheme-selected');
+                if (correctSet.has(g)) {
+                    btn.classList.add('grapheme-correct');
+                } else if (selectedGraphemes.has(g)) {
+                    btn.classList.add('grapheme-wrong');
+                }
+            });
+
+            currentStudent.stageProgress = currentStudent.stageProgress || {};
+            currentStudent.stageProgress[activeStage.id] = Math.max(
+                Number(currentStudent.stageProgress[activeStage.id]) || 0,
+                currentQuestionIndex + 1
+            );
+
+            const fb = document.getElementById('feedback-banner');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                stageCorrectCount++;
+                currentStudent.coins = (Number(currentStudent.coins) || 0) + activeStage.rewardCoins;
+                currentStudent.score = (Number(currentStudent.score) || 0) + activeStage.rewardScore;
+                fb.className = 'mt-4 max-w-2xl mx-auto p-4 rounded-2xl text-center font-black text-sm sm:text-base bg-emerald-100 text-emerald-950 border-2 border-emerald-300';
+                fb.innerHTML = `
+                    <div>🎉 答啱啦！Correct! +${activeStage.rewardCoins} 🪙 · +${activeStage.rewardScore} ⭐</div>
+                    <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-xs">
+                        <span>例字 Examples：</span>${renderExampleButtonsHtml(q.examples)}
+                    </div>
+                `;
+            } else {
+                fb.className = 'mt-4 max-w-2xl mx-auto p-4 rounded-2xl text-center font-black text-sm sm:text-base bg-rose-100 text-rose-950 border-2 border-rose-300';
+                fb.innerHTML = `
+                    <div>💡 再加油！Keep trying! 正確答案 Correct：<span class="underline text-rose-700">${q.graphemes.join(', ')}</span></div>
+                    <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-xs">
+                        <span>例字 Examples：</span>${renderExampleButtonsHtml(q.examples)}
+                    </div>
+                `;
+            }
+
+            saveCurrentStudentProgress();
+            document.getElementById('btn-submit-answer').classList.add('hidden');
+            const nextBtn = document.getElementById('btn-next-question');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = currentQuestionIndex + 1 >= QUESTIONS_PER_STAGE
+                ? '🏆 完成關卡 Finish Stage'
+                : '➡️ 下一題 Next Question';
+        }
+
+        function nextQuestion() {
+            stopAllAudioPlayback();
+            if (currentQuestionIndex + 1 >= QUESTIONS_PER_STAGE) {
+                currentStudent.stageProgress = currentStudent.stageProgress || {};
+                currentStudent.stageProgress[activeStage.id] = QUESTIONS_PER_STAGE;
+                currentStudent.coins = (Number(currentStudent.coins) || 0) + 20;
+                saveCurrentStudentProgress();
+                const clearedStageTitle = activeStage.titleZh;
+                exitStage();
+                showToast(
+                    '🎊 恭喜通關！Stage Cleared!',
+                    `你已完成「${clearedStageTitle}」全部 40 題！\n本輪答對：${stageCorrectCount} / 40 題\n額外通關獎勵：+20 🪙 金幣！`,
+                    '👑'
+                );
+                return;
+            }
+            currentQuestionIndex++;
+            renderCurrentQuestion();
+        }
+
+        // ==================== 嘴型影片與英式 RP 發音引擎 ====================
+        function getCandidateVideoUrls(item) {
+            const files = item.videoFiles || [`${item.id}.mp4`];
+            const urls = [];
+            files.forEach(f => {
+                const encoded = encodeURIComponent(f);
+                urls.push(`videos/${encoded}`);
+                urls.push(`Videos/${encoded}`);
+                urls.push(`${encoded}`);
+            });
+            return urls;
+        }
+
+        function loadAndPlayQuestionMedia(q) {
+            const token = ++videoLoadToken;
+            const wrapper = document.getElementById('video-wrapper');
+            const video = document.getElementById('mouth-video');
+            const unmuteBadge = document.getElementById('video-unmute-badge');
+            const label = document.getElementById('audio-source-label');
+
+            activeVideoAvailable = false;
+            unmuteBadge.classList.add('hidden');
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+
+            const candidates = getCandidateVideoUrls(q);
+            let idx = 0;
+
+            function tryNextCandidate() {
+                if (token !== videoLoadToken) return;
+                if (idx >= candidates.length) {
+                    activeVideoAvailable = false;
+                    wrapper.classList.add('hidden');
+                    label.textContent = '🇬🇧 英式標準發音 British RP Audio';
+                    speakPhonemeFallback(q);
+                    return;
+                }
+
+                const url = candidates[idx++];
+                let settled = false;
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        tryNextCandidate();
+                    }
+                }, 4500);
+
+                video.onloadeddata = () => {
+                    if (settled || token !== videoLoadToken) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    activeVideoAvailable = true;
+                    wrapper.classList.remove('hidden');
+                    label.textContent = '🎬 老師嘴型示範影片 Mouth Demo Video';
+                    video.muted = false;
+                    video.currentTime = 0;
+                    const playPromise = video.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(() => {
+                            video.muted = true;
+                            unmuteBadge.classList.remove('hidden');
+                            video.play().catch(() => {});
+                        });
+                    }
+                };
+
+                video.onerror = () => {
+                    if (settled || token !== videoLoadToken) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    tryNextCandidate();
+                };
+
+                video.src = url;
+                video.load();
+            }
+
+            tryNextCandidate();
+        }
+
+        function handleVideoTap() {
+            const video = document.getElementById('mouth-video');
+            const unmuteBadge = document.getElementById('video-unmute-badge');
+            if (!video) return;
+            video.muted = false;
+            unmuteBadge.classList.add('hidden');
+            video.currentTime = 0;
+            video.play().catch(() => {});
+        }
+
+        function playCurrentPureSound() {
+            const q = questionQueue[currentQuestionIndex];
+            if (!q) return;
+            if (activeVideoAvailable) {
+                handleVideoTap();
+            } else {
+                speakPhonemeFallback(q);
+            }
+        }
+
+        function playCurrentWordSound() {
+            const q = questionQueue[currentQuestionIndex];
+            if (!q) return;
+            if (activeVideoAvailable) {
+                handleVideoTap();
+                setTimeout(() => speakBritishWord(q.keyWord), 850);
+            } else {
+                speakPhonemeFallback(q, () => {
+                    setTimeout(() => speakBritishWord(q.keyWord), 180);
+                });
+            }
+        }
+
+        function getBritishVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices() || [];
+            return voices.find(v => v.lang === 'en-GB' && (v.name.includes('Daniel') || v.name.includes('Serena') || v.name.includes('Kate') || v.name.includes('Google')))
+                || voices.find(v => v.lang === 'en-GB')
+                || voices.find(v => v.lang && v.lang.startsWith('en'))
+                || null;
+        }
+
+        function speakBritishWord(word) {
+            if (!('speechSynthesis' in window) || !word) return;
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(String(word));
+                const voice = getBritishVoice();
+                if (voice) u.voice = voice;
+                u.lang = 'en-GB';
+                u.rate = 0.88;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        function speakPhonemeFallback(item, onDone) {
+            if (!('speechSynthesis' in window) || !item) {
+                if (onDone) onDone();
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(item.ttsPure || item.keyWord);
+                const voice = getBritishVoice();
+                if (voice) u.voice = voice;
+                u.lang = 'en-GB';
+                u.rate = 0.82;
+                if (onDone) {
+                    u.onend = () => onDone();
+                    u.onerror = () => onDone();
+                }
+                window.speechSynthesis.speak(u);
+            } catch (e) {
+                if (onDone) onDone();
+            }
+        }
+
+        function stopAllAudioPlayback() {
+            try {
+                const video = document.getElementById('mouth-video');
+                if (video) video.pause();
+            } catch (e) {}
+            try {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            } catch (e) {}
+        }
+
+        // ==================== 水族館、10級成長系統與慢速下沉搶食引擎 ====================
+        let tankSwimmers = [];
+        let tankFallingFoods = [];
+        let tankAnimFrameId = null;
+
+        function ensureStudentInventoryDefaults() {
+            if (!currentStudent) return;
+            currentStudent.pets = (currentStudent.pets || []).map(p => ({
+                id: p.id || 'clownfish',
+                happiness: Number(p.happiness) || 85,
+                exp: Number(p.exp) || 0
+            }));
+            if (!currentStudent.foodBag || typeof currentStudent.foodBag !== 'object') {
+                currentStudent.foodBag = { kelp: 2, shrimp: 1 };
+            }
+        }
+
+        function syncTankSwimmersWithOwnedPets() {
+            ensureStudentInventoryDefaults();
+            const owned = currentStudent.pets || [];
+            if (tankSwimmers.length !== owned.length) {
+                tankSwimmers = owned.map((p, idx) => {
+                    const meta = PET_CATALOG.find(c => c.id === p.id) || PET_CATALOG[0];
+                    return {
+                        petIndex: idx,
+                        meta,
+                        x: 15 + ((idx * 23) % 70),
+                        y: 28 + ((idx * 19) % 52),
+                        vx: (idx % 2 === 0 ? 1 : -1) * (0.14 + (idx % 3) * 0.04),
+                        vy: (idx % 2 === 0 ? 0.05 : -0.05),
+                        facingLeft: idx % 2 !== 0,
+                        statusText: '',
+                        statusTimer: 0
+                    };
+                });
+            } else {
+                tankSwimmers.forEach((sw, idx) => {
+                    sw.petIndex = idx;
+                    sw.meta = PET_CATALOG.find(c => c.id === owned[idx].id) || PET_CATALOG[0];
+                });
+            }
+        }
+
+        function startTankSimulation() {
+            stopTankSimulation();
+            syncTankSwimmersWithOwnedPets();
+            renderTankEntities();
+
+            let lastTime = performance.now();
+            function tick(now) {
+                const dt = Math.min(40, now - lastTime) / 16.67;
+                lastTime = now;
+
+                if (document.getElementById('panel-aquarium').classList.contains('hidden')) {
+                    tankAnimFrameId = null;
+                    return;
+                }
+
+                // 1. 食物超慢速輕柔下沉（約 25 秒由水面沉到水底，讓動物慢慢游過去搶食）
+                for (let i = tankFallingFoods.length - 1; i >= 0; i--) {
+                    const f = tankFallingFoods[i];
+                    f.y += 0.11 * dt;
+                    f.x += Math.sin(now / 650 + f.seed) * 0.05 * dt;
+                    f.x = Math.max(8, Math.min(92, f.x));
+                    if (f.y >= 92) {
+                        tankFallingFoods.splice(i, 1);
+                    }
+                }
+
+                // 2. 更新每隻海洋生物游泳與搶食行為
+                tankSwimmers.forEach(sw => {
+                    if (sw.statusTimer > 0) {
+                        sw.statusTimer -= dt;
+                        if (sw.statusTimer <= 0) sw.statusText = '';
+                    }
+
+                    let targetFood = null;
+                    let bestDist = Infinity;
+                    for (const f of tankFallingFoods) {
+                        if (sw.meta.favFoods.includes(f.food.id)) {
+                            const dx = f.x - sw.x;
+                            const dy = f.y - sw.y;
+                            const dist = Math.hypot(dx, dy);
+                            if (dist < bestDist) {
+                                bestDist = dist;
+                                targetFood = f;
+                            }
+                        }
+                    }
+
+                    if (targetFood) {
+                        const dx = targetFood.x - sw.x;
+                        const dy = targetFood.y - sw.y;
+                        const dist = Math.max(0.1, Math.hypot(dx, dy));
+                        const chaseSpeed = 0.42 * dt;
+                        sw.x += (dx / dist) * chaseSpeed;
+                        sw.y += (dy / dist) * chaseSpeed;
+                        sw.facingLeft = dx < 0;
+                        if (sw.statusTimer <= 0) {
+                            sw.statusText = '😍 搶食!';
+                        }
+
+                        if (dist < 6.5) {
+                            const foodIdx = tankFallingFoods.indexOf(targetFood);
+                            if (foodIdx !== -1) {
+                                tankFallingFoods.splice(foodIdx, 1);
+                                handlePetAteFood(sw, targetFood.food);
+                            }
+                        }
+                    } else {
+                        sw.x += sw.vx * dt;
+                        sw.y += sw.vy * dt;
+                        if (sw.x < 10) { sw.x = 10; sw.vx = Math.abs(sw.vx); }
+                        if (sw.x > 90) { sw.x = 90; sw.vx = -Math.abs(sw.vx); }
+                        if (sw.y < 18) { sw.y = 18; sw.vy = Math.abs(sw.vy); }
+                        if (sw.y > 82) { sw.y = 82; sw.vy = -Math.abs(sw.vy); }
+                        sw.facingLeft = sw.vx < 0;
+                        if (sw.statusText === '😍 搶食!') sw.statusText = '';
+                    }
+                });
+
+                renderTankEntities();
+                tankAnimFrameId = requestAnimationFrame(tick);
+            }
+            tankAnimFrameId = requestAnimationFrame(tick);
+        }
+
+        function stopTankSimulation() {
+            if (tankAnimFrameId) {
+                cancelAnimationFrame(tankAnimFrameId);
+                tankAnimFrameId = null;
+            }
+        }
+
+        function handlePetAteFood(swimmer, food) {
+            if (!currentStudent || !currentStudent.pets?.[swimmer.petIndex]) return;
+            const pet = currentStudent.pets[swimmer.petIndex];
+            const beforeInfo = getPetLevelInfo(pet.exp || 0);
+            pet.happiness = Math.min(100, (pet.happiness || 80) + food.happiness);
+            pet.exp = (pet.exp || 0) + food.exp;
+            const afterInfo = getPetLevelInfo(pet.exp);
+
+            swimmer.statusText = afterInfo.level > beforeInfo.level
+                ? `🎉 升到 Lv.${afterInfo.level}!`
+                : `😋 +${food.exp} EXP!`;
+            swimmer.statusTimer = 110;
+
+            saveCurrentStudentProgress();
+            renderPetLevelsList();
+
+            if (afterInfo.level > beforeInfo.level) {
+                showToast(
+                    `🎊 寵物升級 Lv.${afterInfo.level}！`,
+                    `你的「${swimmer.meta.nameZh} ${swimmer.meta.icon}」搶到了「${food.nameZh} ${food.icon}」，成功升到 Lv.${afterInfo.level}！`,
+                    swimmer.meta.icon
+                );
+            }
+        }
+
+        function renderTankEntities() {
+            const tank = document.getElementById('aquarium-tank');
+            if (!tank || !currentStudent) return;
+            const owned = currentStudent.pets || [];
+            if (owned.length === 0) {
+                tank.innerHTML = '<div class="h-full flex items-center justify-center text-cyan-100 font-bold text-sm p-4 text-center">水族箱暫時仲未有魚仔，快啲去下面領養第一隻海洋夥伴啦！🐚</div>';
+                return;
+            }
+
+            const foodsHtml = tankFallingFoods.map(f => `
+                <div style="left:${f.x}%; top:${f.y}%;" class="absolute food-sinking pointer-events-none z-20 flex flex-col items-center">
+                    <span class="text-2xl sm:text-3xl drop-shadow-md">${f.food.icon}</span>
+                    <span class="px-1.5 py-0.2 rounded-full bg-amber-300/95 text-slate-950 font-black text-[9px] shadow">${f.food.nameZh}</span>
+                </div>
+            `).join('');
+
+            const swimmersHtml = tankSwimmers.map(sw => {
+                const pet = owned[sw.petIndex] || { exp: 0, happiness: 85 };
+                const lvInfo = getPetLevelInfo(pet.exp);
+                const scale = (1 + (lvInfo.level - 1) * 0.055).toFixed(2);
+                const flipStyle = sw.facingLeft ? 'transform: scaleX(-1);' : 'transform: scaleX(1);';
+                return `
+                    <div onclick="petTapInteract(${sw.petIndex})" style="left:${sw.x}%; top:${sw.y}%; transform: translate(-50%, -50%);"
+                        class="absolute z-10 cursor-pointer flex flex-col items-center group">
+                        ${sw.statusText ? `<div class="mb-0.5 px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 font-black text-[10px] shadow whitespace-nowrap animate-bounce">${sw.statusText}</div>` : ''}
+                        <div style="transform: scale(${scale});" class="transition-transform duration-300">
+                            <span style="display:inline-block; ${flipStyle}" class="text-3xl sm:text-4xl drop-shadow-lg">${sw.meta.icon}</span>
+                        </div>
+                        <div class="mt-0.5 px-2 py-0.5 rounded-xl bg-slate-950/65 backdrop-blur-xs border border-cyan-200/35 text-center min-w-[78px]">
+                            <div class="text-[10px] font-black text-white leading-tight">${sw.meta.nameZh} <span class="text-amber-300">Lv.${lvInfo.level}</span></div>
+                            <div class="w-full h-1.5 bg-white/25 rounded-full overflow-hidden mt-0.5">
+                                <div class="h-full bg-gradient-to-r from-amber-300 to-emerald-400" style="width:${lvInfo.progressPct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            tank.innerHTML = foodsHtml + swimmersHtml;
+        }
+
+        function petTapInteract(index) {
+            if (!currentStudent || !currentStudent.pets?.[index]) return;
+            const pet = currentStudent.pets[index];
+            const beforeInfo = getPetLevelInfo(pet.exp || 0);
+            pet.happiness = Math.min(100, (pet.happiness || 80) + 5);
+            pet.exp = (pet.exp || 0) + 5;
+            const afterInfo = getPetLevelInfo(pet.exp);
+            const sw = tankSwimmers[index];
+            if (sw) {
+                sw.statusText = afterInfo.level > beforeInfo.level ? `🎉 升到 Lv.${afterInfo.level}!` : '❤️ +5 EXP';
+                sw.statusTimer = 65;
+            }
+            saveCurrentStudentProgress();
+            renderPetLevelsList();
+        }
+
+        function renderAquariumAndShop() {
+            if (!currentStudent) return;
+            ensureStudentInventoryDefaults();
+            updateHudDisplay();
+            syncTankSwimmersWithOwnedPets();
+            renderTankEntities();
+            renderFoodInventoryBar();
+            renderPetLevelsList();
+            renderFoodShopGrid();
+
+            const owned = currentStudent.pets || [];
+            const shop = document.getElementById('pet-shop-grid');
+            shop.innerHTML = PET_CATALOG.map(pet => {
+                const count = owned.filter(p => p.id === pet.id).length;
+                return `
+                    <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200 text-center flex flex-col justify-between">
+                        <div>
+                            <div class="text-4xl mb-1">${pet.icon}</div>
+                            <div class="font-black text-sky-950 text-sm">${pet.nameZh}</div>
+                            <div class="text-[11px] font-bold text-slate-500">${pet.nameEn}</div>
+                            <div class="mt-1 text-[10px] font-bold text-teal-700 bg-teal-50 rounded-lg px-1.5 py-0.5">愛吃：${pet.dietZh}</div>
+                            ${count > 0 ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-black">已擁有 ${count} 隻</span>` : ''}
+                        </div>
+                        <button type="button" onclick="adoptOceanPet('${pet.id}')" class="mt-3 w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-sm transition">
+                            🪙 ${pet.price} 領養 Adopt
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPetLevelsList() {
+            const container = document.getElementById('pet-levels-list');
+            if (!container || !currentStudent) return;
+            const owned = currentStudent.pets || [];
+            if (owned.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center text-xs font-bold text-slate-400 py-3">領養海洋寵物後，呢度會顯示每隻寵物嘅 10 級升級進度條！</div>';
+                return;
+            }
+            container.innerHTML = owned.map((p, idx) => {
+                const meta = PET_CATALOG.find(c => c.id === p.id) || PET_CATALOG[0];
+                const info = getPetLevelInfo(p.exp || 0);
+                return `
+                    <div class="p-3.5 rounded-2xl bg-sky-50/80 border-2 ${info.isMax ? 'border-amber-400 bg-amber-50/60' : 'border-sky-200'} flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-3xl">${meta.icon}</span>
+                                <div>
+                                    <div class="font-black text-sky-950 text-sm">${meta.nameZh} <span class="text-[11px] text-slate-400">#${idx + 1}</span></div>
+                                    <div class="text-[10px] font-bold text-slate-500">愛吃：${meta.dietZh}</div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl ${info.isMax ? 'bg-amber-400 text-slate-950' : 'bg-indigo-600 text-white'} font-black text-xs shrink-0">
+                                Lv.${info.level} / 10
+                            </span>
+                        </div>
+                        <div class="mt-2.5">
+                            <div class="flex items-center justify-between text-[11px] font-black mb-1">
+                                <span class="text-sky-800">${info.isMax ? '👑 已達最高級 MAX!' : `升級進度 (${info.currentLevelExp} / ${info.nextLevelNeed} EXP)`}</span>
+                                <span class="text-rose-600">${info.isMax ? 'MAX' : `還差 ${info.remainingExp} 升 Lv.${info.level + 1}`}</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                                <div class="h-full rounded-full bg-gradient-to-r from-sky-400 via-teal-400 to-emerald-500 transition-all duration-300" style="width:${info.progressPct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFoodInventoryBar() {
+            const bar = document.getElementById('food-inventory-bar');
+            if (!bar || !currentStudent) return;
+            const bag = currentStudent.foodBag || {};
+            const items = FOOD_CATALOG.filter(f => (Number(bag[f.id]) || 0) > 0);
+            if (items.length === 0) {
+                bar.innerHTML = '<span class="text-xs font-bold text-cyan-200">背包暫時空空如也，去下面「🍔 海洋美食商店」買啲美食返嚟餵魚啦！</span>';
+                return;
+            }
+            bar.innerHTML = items.map(f => {
+                const qty = Number(bag[f.id]) || 0;
+                return `
+                    <button type="button" onclick="dropFoodIntoTank('${f.id}')"
+                        class="px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 active:scale-95 text-slate-950 font-black text-xs shadow flex items-center gap-1.5 transition">
+                        <span class="text-base">${f.icon}</span>
+                        <span>投餵 ${f.nameZh}</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-slate-950/15 text-[11px]">x${qty}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderFoodShopGrid() {
+            const grid = document.getElementById('food-shop-grid');
+            if (!grid || !currentStudent) return;
+            const owned = currentStudent.pets || [];
+            const bag = currentStudent.foodBag || {};
+            grid.innerHTML = FOOD_CATALOG.map(food => {
+                const eaters = PET_CATALOG.filter(p => p.favFoods.includes(food.id));
+                const ownedEatersCount = owned.filter(op => {
+                    const meta = PET_CATALOG.find(c => c.id === op.id);
+                    return meta && meta.favFoods.includes(food.id);
+                }).length;
+                const inBagQty = Number(bag[food.id]) || 0;
+
+                return `
+                    <div class="p-3.5 rounded-2xl bg-amber-50/70 border-2 border-amber-200 flex flex-col justify-between text-center">
+                        <div>
+                            <div class="text-4xl mb-1">${food.icon}</div>
+                            <div class="font-black text-slate-900 text-sm">${food.nameZh}</div>
+                            <div class="text-[10px] font-bold text-slate-500">${food.nameEn}</div>
+                            <div class="mt-1 inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-black text-[10px]">
+                                +${food.exp} EXP · +${food.happiness} ❤️
+                            </div>
+                            <div class="mt-1.5 text-[10px] font-bold text-sky-900 leading-snug">
+                                愛吃動物：${eaters.map(e => e.icon).join(' ')}
+                            </div>
+                            <div class="mt-0.5 text-[10px] font-black ${ownedEatersCount > 0 ? 'text-teal-700' : 'text-rose-500'}">
+                                ${ownedEatersCount > 0 ? `你館內有 ${ownedEatersCount} 隻愛吃` : '館內暫無愛吃動物'}
+                            </div>
+                        </div>
+                        <div class="mt-3 space-y-1.5">
+                            <button type="button" onclick="buyFoodItem('${food.id}', false)" class="w-full py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-xs transition">
+                                🪙 ${food.price} 購買 ${inBagQty > 0 ? `(袋:${inBagQty})` : ''}
+                            </button>
+                            <button type="button" onclick="buyFoodItem('${food.id}', true)" class="w-full py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-[11px] transition">
+                                🌊 買並立即投餵
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function buyFoodItem(foodId, dropImmediately = false) {
+            if (!currentStudent) return;
+            ensureStudentInventoryDefaults();
+            const food = FOOD_CATALOG.find(f => f.id === foodId);
+            if (!food) return;
+            if ((currentStudent.coins || 0) < food.price) {
+                showToast('金幣不足 Coins Not Enough', `購買「${food.nameZh} ${food.icon}」需要 ${food.price} 🪙，快去拼讀闖關賺金幣吧！`, '🪙');
+                return;
+            }
+            currentStudent.coins -= food.price;
+            currentStudent.foodBag[foodId] = (Number(currentStudent.foodBag[foodId]) || 0) + 1;
+            saveCurrentStudentProgress();
+            renderFoodInventoryBar();
+            renderFoodShopGrid();
+
+            if (dropImmediately) {
+                dropFoodIntoTank(foodId);
+            }
+        }
+
+        function dropFoodIntoTank(foodId) {
+            if (!currentStudent) return;
+            ensureStudentInventoryDefaults();
+            const qty = Number(currentStudent.foodBag[foodId]) || 0;
+            if (qty <= 0) return;
+            const food = FOOD_CATALOG.find(f => f.id === foodId);
+            if (!food) return;
+
+            currentStudent.foodBag[foodId] = qty - 1;
+            saveCurrentStudentProgress();
+            renderFoodInventoryBar();
+            renderFoodShopGrid();
+
+            tankFallingFoods.push({
+                id: `${Date.now()}_${Math.random()}`,
+                food,
+                x: 20 + Math.random() * 60,
+                y: 8,
+                seed: Math.random() * 10
+            });
+
+            let anyEater = false;
+            tankSwimmers.forEach(sw => {
+                if (sw.meta.favFoods.includes(foodId)) {
+                    anyEater = true;
+                    sw.statusText = '😍 搶食!';
+                    sw.statusTimer = 180;
+                } else {
+                    sw.statusText = '🙈 唔啱食';
+                    sw.statusTimer = 95;
+                }
+            });
+
+            if (!anyEater) {
+                showToast('冇動物愛吃呢款食物！', `你館內暫時冇海洋動物愛吃「${food.nameZh} ${food.icon}」，快去領養鍾意食佢嘅新夥伴啦！`, '🙈');
+            }
+        }
+
+        function adoptOceanPet(petId) {
+            if (!currentStudent) return;
+            ensureStudentInventoryDefaults();
+            const pet = PET_CATALOG.find(p => p.id === petId);
+            if (!pet) return;
+            if ((currentStudent.coins || 0) < pet.price) {
+                showToast('金幣不足 Coins Not Enough', `領養「${pet.nameZh}」需要 ${pet.price} 🪙，繼續去拼讀闖關賺取金幣吧！`, '🪙');
+                return;
+            }
+            currentStudent.coins -= pet.price;
+            currentStudent.pets = currentStudent.pets || [];
+            currentStudent.pets.push({ id: pet.id, happiness: 100, exp: 0 });
+            saveCurrentStudentProgress();
+            renderAquariumAndShop();
+            showToast('領養成功！New Pet!', `歡迎「${pet.nameZh} ${pet.icon}」加入你嘅海洋水族館（Lv.1）！`, pet.icon);
+        }
+
+        // ==================== 同學海洋生物與等級排行榜 ====================
+        async function refreshLeaderboardFromCloud(silent = false) {
+            await pullStudentFromGoogleSheets(currentStudent?.className || '', currentStudent?.studentName || '');
+            renderLeaderboard();
+            if (!silent) {
+                showToast('排行榜已更新 Updated!', '已從 Google Sheets 同步最新同學海洋生物與等級資料！', '🏆');
+            }
+        }
+
+        function renderLeaderboard() {
+            const listEl = document.getElementById('leaderboard-list');
+            const bannerEl = document.getElementById('my-rank-banner');
+            const filterVal = document.getElementById('leaderboard-class-filter')?.value || 'ALL';
+            if (!listEl || !bannerEl) return;
+
+            let students = Object.values(getAllStudentsMap());
+            if (filterVal === 'MY_CLASS' && currentStudent) {
+                students = students.filter(s => (s.className || '').toUpperCase() === currentStudent.className.toUpperCase());
+            }
+
+            const ranked = students.map(st => {
+                const pets = Array.isArray(st.pets) ? st.pets : [];
+                const detailedPets = pets.map(p => {
+                    const meta = PET_CATALOG.find(c => c.id === p.id) || PET_CATALOG[0];
+                    const lvInfo = getPetLevelInfo(p.exp || 0);
+                    return { meta, level: lvInfo.level, exp: lvInfo.exp };
+                }).sort((a, b) => b.level - a.level || b.exp - a.exp);
+
+                const totalLevels = detailedPets.reduce((sum, p) => sum + p.level, 0);
+                const maxLevel = detailedPets.length > 0 ? detailedPets[0].level : 0;
+                const clearedStages = Object.values(st.stageProgress || {}).filter(v => Number(v) >= QUESTIONS_PER_STAGE).length;
+                const isMe = currentStudent && makeStudentKey(st.className, st.studentName) === makeStudentKey(currentStudent.className, currentStudent.studentName);
+
+                return {
+                    ...st,
+                    detailedPets,
+                    totalLevels,
+                    maxLevel,
+                    clearedStages,
+                    isMe
+                };
+            }).sort((a, b) =>
+                b.totalLevels - a.totalLevels
+                || b.maxLevel - a.maxLevel
+                || (Number(b.score) || 0) - (Number(a.score) || 0)
+            );
+
+            const myIdx = ranked.findIndex(r => r.isMe);
+            if (myIdx !== -1) {
+                const me = ranked[myIdx];
+                bannerEl.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl">🏅</span>
+                        <div>
+                            <div class="font-black text-sky-950 text-sm">你的目前排名：第 <span class="text-rose-600 text-base">#${myIdx + 1}</span> 名（共 ${ranked.length} 位同學）</div>
+                            <div class="text-xs font-bold text-slate-600">擁有 ${me.detailedPets.length} 隻海洋生物 · 總等級 Lv.${me.totalLevels} · 最高 Lv.${me.maxLevel}</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="switchLobbyTab('aquarium')" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-xs transition">
+                        🍔 去餵食升級衝榜！
+                    </button>
+                `;
+            } else {
+                bannerEl.innerHTML = '<div class="text-xs font-black text-sky-900">快啲去闖關同餵養海洋生物，登上排行榜前列吧！🚀</div>';
+            }
+
+            if (ranked.length === 0) {
+                listEl.innerHTML = '<div class="p-6 text-center text-slate-400 font-bold text-sm">暫未有同學紀錄，快邀請同班同學一齊登入比拼啦！</div>';
+                return;
+            }
+
+            listEl.innerHTML = ranked.map((st, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const petsBadges = st.detailedPets.length > 0
+                    ? st.detailedPets.map(p => `
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl ${p.level >= 10 ? 'bg-amber-200 text-amber-950 border border-amber-400' : p.level >= 5 ? 'bg-indigo-100 text-indigo-900 border border-indigo-200' : 'bg-sky-100 text-sky-900 border border-sky-200'} font-black text-xs">
+                            <span class="text-base">${p.meta.icon}</span>
+                            <span>${p.meta.nameZh}</span>
+                            <span class="px-1.5 py-0.2 rounded-md bg-white/80 text-[11px]">Lv.${p.level}</span>
+                        </span>
+                    `).join('')
+                    : '<span class="text-xs text-slate-400 font-bold">暫未領養海洋生物</span>';
+
+                return `
+                    <div class="p-4 rounded-2xl border-2 ${st.isMe ? 'border-amber-400 bg-amber-50/60 shadow-md' : 'border-slate-200 bg-white'} transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-full ${idx < 3 ? 'bg-amber-100 text-xl' : 'bg-slate-100 text-sm text-slate-700'} flex items-center justify-center font-black shrink-0">${medal}</span>
+                                <div>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="px-2 py-0.5 rounded-lg bg-sky-600 text-white font-black text-xs">${st.className}</span>
+                                        <span class="font-black text-slate-900 text-sm sm:text-base">${st.studentName}</span>
+                                        ${st.isMe ? '<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white font-black text-[10px]">👈 我 (You)</span>' : ''}
+                                    </div>
+                                    <div class="text-[11px] font-bold text-slate-500 mt-0.5">
+                                        積分 ⭐ ${st.score || 0} · 通關 ${st.clearedStages}/8 關
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-right">
+                                    <div class="text-[10px] font-bold text-indigo-600">總等級 / 最高級</div>
+                                    <div class="font-black text-indigo-950 text-xs sm:text-sm">總 Lv.${st.totalLevels} · 最高 Lv.${st.maxLevel}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-black text-slate-500 mr-1">🐠 海洋陣容 (${st.detailedPets.length}隻)：</span>
+                            ${petsBadges}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== 50 音素發音總表彈窗 ====================
+        function openRpChart() {
+            document.getElementById('modal-rp-chart').classList.remove('hidden');
+            renderRpChartList('vowel');
+        }
+
+        function closeRpChart() {
+            stopAllAudioPlayback();
+            document.getElementById('modal-rp-chart').classList.add('hidden');
+        }
+
+        function renderRpChartList(type) {
+            const isVowel = type === 'vowel';
+            document.getElementById('rp-tab-vowels').className = isVowel
+                ? 'px-4 py-1.5 rounded-xl bg-sky-600 text-white font-black text-xs'
+                : 'px-4 py-1.5 rounded-xl bg-white text-sky-900 border border-sky-200 font-black text-xs';
+            document.getElementById('rp-tab-consonants').className = !isVowel
+                ? 'px-4 py-1.5 rounded-xl bg-sky-600 text-white font-black text-xs'
+                : 'px-4 py-1.5 rounded-xl bg-white text-sky-900 border border-sky-200 font-black text-xs';
+
+            const list = isVowel ? VOWELS_DATA : CONSONANTS_DATA;
+            const body = document.getElementById('rp-chart-body');
+            body.innerHTML = list.map(item => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="playChartItemSound('${item.id}')" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-base shadow-xs">
+                                🔊 ${item.phoneme}
+                            </button>
+                            <span class="text-xs font-black text-sky-900">拼法：${item.graphemes.join(', ')}</span>
+                        </div>
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center gap-1 text-xs font-bold text-slate-700">
+                        <span>例字：</span>${renderExampleButtonsHtml(item.examples)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function playChartItemSound(id) {
+            const item = ALL_PHONEMES.find(p => p.id === id);
+            if (!item) return;
+            speakPhonemeFallback(item, () => {
+                setTimeout(() => speakBritishWord(item.keyWord), 200);
+            });
+        }
+
+        // ==================== 老師管理後台 ====================
+        function openTeacherModal() {
+            document.getElementById('modal-teacher').classList.remove('hidden');
+            document.getElementById('teacher-lock-screen').classList.remove('hidden');
+            document.getElementById('teacher-dashboard').classList.add('hidden');
+            document.getElementById('teacher-pin-input').value = '';
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('modal-teacher').classList.add('hidden');
+        }
+
+        function unlockTeacherPanel() {
+            const pin = document.getElementById('teacher-pin-input').value.trim();
+            if (pin !== '654321') {
+                showToast('密碼錯誤 Incorrect PIN', '請輸入正確的老師管理密碼。', '🔒');
+                return;
+            }
+            document.getElementById('teacher-lock-screen').classList.add('hidden');
+            document.getElementById('teacher-dashboard').classList.remove('hidden');
+            document.getElementById('gas-url-input').value = getGasUrl();
+            renderTeacherStudentsTable();
+        }
+
+        function saveGasUrl() {
+// ... existing code ... -->
