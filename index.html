@@ -2031,12 +2031,14 @@
             const p = all.find(x => x.id === phonemeId);
             if (!p) return;
 
+            stopAllAudio();
             state.activeMouthPhonemeId = phonemeId;
             const panel = document.getElementById('mouthPlayerPanel');
             const videoEl = document.getElementById('mouthVideoEl');
             const imgEl = document.getElementById('mouthImageEl');
             const fallbackEl = document.getElementById('mouthVideoFallback');
 
+            videoEl.loop = false;
             panel.classList.remove('hidden');
             document.getElementById('playerIpaBadge').textContent = p.ipa;
             document.getElementById('playerGraphemes').textContent = p.graphemes.join(', ');
