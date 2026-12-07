@@ -339,7 +339,7 @@
             <div id="mouthPlayerPanel" class="hidden bg-slate-900 text-white p-3 sm:p-4 border-b-2 border-sky-400">
                 <div class="max-w-xl mx-auto flex flex-col sm:flex-row items-center gap-4">
                     <div class="w-full sm:w-64 aspect-video bg-black rounded-2xl overflow-hidden border-2 border-amber-400 flex items-center justify-center relative">
-                        <video id="mouthVideoEl" class="w-full h-full object-cover" controls playsinline loop></video>
+                        <video id="mouthVideoEl" class="w-full h-full object-cover" controls playsinline></video>
                         <img id="mouthImageEl" class="hidden w-full h-full object-cover" alt="Mouth shape">
                         <div id="mouthVideoFallback" class="hidden p-3 text-center flex flex-col items-center justify-center gap-1.5">
                             <div id="animatedMouthEmoji" class="text-5xl animate-pulse">👄</div>
@@ -1580,40 +1580,56 @@
         }
 
         function speakFallbackLocal(text, rate = 1.0) {
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(text);
-            const ukFemaleVoice = getBestBritishFemaleVoice();
-            if (ukFemaleVoice) {
-                utter.voice = ukFemaleVoice;
-                utter.lang = ukFemaleVoice.lang || 'en-GB';
-            } else {
-                utter.lang = 'en-GB';
-                utter.pitch = 1.15;
+            if (!('speechSynthesis' in window)) return false;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                const ukFemaleVoice = getBestBritishFemaleVoice();
+                if (ukFemaleVoice) {
+                    utter.voice = ukFemaleVoice;
+                    utter.lang = ukFemaleVoice.lang || 'en-GB';
+                } else {
+                    utter.lang = 'en-GB';
+                    utter.pitch = 1.15;
+                }
+                utter.rate = rate;
+                utter.volume = 1.0;
+                window.speechSynthesis.speak(utter);
+                return true;
+            } catch (e) {
+                return false;
             }
-            utter.rate = rate;
-            window.speechSynthesis.speak(utter);
         }
 
         function speakBritishText(text, rate = 1.0) {
             stopAllAudio();
             const badge = document.getElementById('activeVoiceBadge');
-            let fallbackTriggered = false;
+            const ukFemaleVoice = getBestBritishFemaleVoice();
 
+            // 若瀏覽器內建高品質英式女聲（如 Edge Libby/Sonia 或 Chrome Google UK Female），直接零延遲播放最穩定
+            if (ukFemaleVoice) {
+                if (badge) {
+                    badge.textContent = `👩‍🏫 英式 AI 女真人發聲 · ${ukFemaleVoice.name.replace(/Microsoft |Google |Online \(Natural\) - /g, '').split(' ')[0]}`;
+                }
+                speakFallbackLocal(text, rate);
+                return;
+            }
+
+            // 否則嘗試無 Referrer 雲端英式女聲，失敗時立即切換本機 en-GB 語音
+            let fallbackTriggered = false;
             const triggerLocalFallback = () => {
                 if (fallbackTriggered) return;
                 fallbackTriggered = true;
                 if (badge) {
-                    const localV = getBestBritishFemaleVoice();
-                    badge.textContent = localV
-                        ? `👩‍🏫 本機英式女聲 · ${localV.name.split(' ')[0]}`
-                        : "🔊 本機英式語音 (en-GB)";
+                    badge.textContent = "🔊 本機英式語音 (en-GB)";
                 }
                 speakFallbackLocal(text, rate);
             };
 
             const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-GB&q=${encodeURIComponent(text)}`;
-            const audio = new Audio(ttsUrl);
+            const audio = new Audio();
+            audio.referrerPolicy = "no-referrer";
+            audio.src = ttsUrl;
             audio.playbackRate = rate;
             currentCloudAudio = audio;
 
@@ -1625,7 +1641,7 @@
                 if (audio.paused || audio.readyState < 2) {
                     triggerLocalFallback();
                 }
-            }, 1200);
+            }, 900);
 
             audio.onplaying = () => clearTimeout(safetyTimer);
             audio.onerror = () => {
@@ -2076,7 +2092,6 @@
                 imgEl.classList.add('hidden');
                 fallbackEl.classList.remove('hidden');
             }
-            speakBritishText(p.examples[0], 0.85);
         }
 
         function replayMouthVideo() {
