@@ -932,7 +932,7 @@
         // ================= 2. British RP 50 音素資料庫 =================
         const PHONICS_VOWELS = [
             { id: 'v1', ipa: '/æ/', graphemes: ['a'], examples: ['sat', 'happy', 'sad', 'angry'], defaultFile: 'a_new.mp4', tip: '嘴巴張大向兩側拉開，舌尖抵下齒齦，短促有力發 /æ/！', keys: ['a', 'a_new', 'ae', 'sat'] },
-            { id: 'v2', ipa: '/e/', graphemes: ['e', 'ea', 'ie'], examples: ['egg', 'rest', 'bread', 'friend'], defaultFile: 'e_2.mp4', tip: '雙唇微開約一指寬，嘴角微向兩側，短音 /e/。', keys: ['e', 'e_2', 'eh', 'egg'] },
+            { id: 'v2', ipa: '/e/', graphemes: ['e', 'ea', 'ie'], examples: ['egg', 'rest', 'bread', 'friend'], defaultFile: 'e.mp4', tip: '雙唇微開約一指寬，嘴角微向兩側，短音 /e/。', keys: ['e', 'e_2', 'eh', 'egg'] },
             { id: 'v3', ipa: '/ɪ/', graphemes: ['i', 'y', 'ui'], examples: ['sit', 'thirsty', 'biscuits', 'Lily'], defaultFile: 'i.mp4', tip: '嘴唇微扁放鬆，舌前部抬高，短促清脆發 /ɪ/。', keys: ['i', 'i_2', 'ih', 'sit'] },
             { id: 'v4', ipa: '/ɒ/', graphemes: ['o', 'a'], examples: ['hot', 'stop', 'from', 'watch'], defaultFile: 'o.mp4', tip: '雙唇收圓張開，舌後部壓低，短促發 /ɒ/。', keys: ['o', 'hot', 'stop'] },
             { id: 'v5', ipa: '/ʌ/', graphemes: ['u', 'o'], examples: ['cup', 'bus', 'hungry', 'some'], defaultFile: 'u.mp4', tip: '嘴巴自然微張，舌身平放放鬆，短音 /ʌ/。', keys: ['u', 'u_2', 'uh', 'cup'] },
@@ -1529,7 +1529,7 @@
             renderLetterTiles();
         }
 
-        // ================= 8. 英式 RP AI 女真人語音朗讀 (全平台通用 Amy British RP Female + 本機備援) =================
+        // ================= 8. 英式 RP AI 女真人語音朗讀 =================
         let currentCloudAudio = null;
 
         function stopAllAudio() {
@@ -1612,7 +1612,6 @@
                 speakFallbackLocal(text, rate);
             };
 
-            // 使用 Google UK English (en-GB 女聲) 語音串流，並設逾時與錯誤自動切換本機語音
             const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-GB&q=${encodeURIComponent(text)}`;
             const audio = new Audio(ttsUrl);
             audio.playbackRate = rate;
@@ -2042,12 +2041,35 @@
             } else if (vInfo) {
                 imgEl.classList.add('hidden');
                 videoEl.classList.remove('hidden');
-                videoEl.src = vInfo.url;
+                
+                // 建立多個候選路徑（相容 GitHub 子資料夾、同層資料夾與 videos 資料夾）
+                const candidates = [
+                    `${encodeURIComponent('26-27 P.2 dictation')}/${encodeURIComponent(vInfo.filename)}`,
+                    `./${encodeURIComponent(vInfo.filename)}`,
+                    `videos/${encodeURIComponent(vInfo.filename)}`
+                ];
+                let attemptIdx = 0;
+
+                if (!vInfo.isRelative) {
+                    videoEl.src = vInfo.url;
+                    videoEl.onerror = () => {
+                        videoEl.classList.add('hidden');
+                        fallbackEl.classList.remove('hidden');
+                    };
+                } else {
+                    videoEl.src = candidates[attemptIdx];
+                    videoEl.onerror = () => {
+                        attemptIdx++;
+                        if (attemptIdx < candidates.length) {
+                            videoEl.src = candidates[attemptIdx];
+                        } else {
+                            videoEl.classList.add('hidden');
+                            fallbackEl.classList.remove('hidden');
+                        }
+                    };
+                }
+
                 document.getElementById('playerFileName').textContent = `影片檔案：${vInfo.filename}`;
-                videoEl.onerror = () => {
-                    videoEl.classList.add('hidden');
-                    fallbackEl.classList.remove('hidden');
-                };
                 videoEl.play().catch(() => {});
             } else {
                 videoEl.classList.add('hidden');
@@ -2162,10 +2184,12 @@
 
         function initDefaultRelativeVideos() {
             const allPhonemes = [...PHONICS_VOWELS, ...PHONICS_CONSONANTS];
+            // 自動對應你上傳到 GitHub 的「26-27 P.2 dictation」資料夾路徑
+            const folderPrefix = encodeURIComponent('26-27 P.2 dictation');
             allPhonemes.forEach(p => {
                 if (p.defaultFile && !state.mouthVideos[p.id]) {
                     state.mouthVideos[p.id] = {
-                        url: `videos/${encodeURIComponent(p.defaultFile)}`,
+                        url: `${folderPrefix}/${encodeURIComponent(p.defaultFile)}`,
                         filename: p.defaultFile,
                         isImage: false,
                         isRelative: true
