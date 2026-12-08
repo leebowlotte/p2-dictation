@@ -60,6 +60,27 @@
         .animate-eat {
             animation: happyBounce 0.75s ease-in-out 2;
         }
+        @keyframes bubbleRise {
+            0% { transform: translateY(0) scale(0.8); opacity: 0.75; }
+            100% { transform: translateY(-280px) scale(1.25); opacity: 0; }
+        }
+        .water-bubble {
+            position: absolute;
+            bottom: 12px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            pointer-events: none;
+            animation: bubbleRise linear infinite;
+        }
+        @keyframes foodSink {
+            0% { transform: translate(-50%, -40px) scale(0.7); opacity: 0; }
+            25% { opacity: 1; }
+            100% { transform: translate(-50%, 0px) scale(1.15); opacity: 1; }
+        }
+        .food-drop {
+            animation: foodSink 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
         .sound-dot {
             display: inline-block;
             width: 7px;
@@ -202,41 +223,77 @@
             <div class="bubble-card p-4 sm:p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div>
-                        <h2 class="text-base sm:text-lg font-black text-sky-950">🐠 我的海洋寵物水族館 & 補給商店</h2>
-                        <p class="text-xs font-bold text-slate-500">賺取金幣 🪙 領養海洋生物，還可以買美食餵飽牠們喔！</p>
+                        <h2 class="text-base sm:text-lg font-black text-sky-950">🐠 我的夢幻海底水族館 & 寵物升級</h2>
+                        <p class="text-xs font-bold text-slate-500">默書或餵食可累積 EXP 升級！點擊「山洞 🪨」可讓動物躲進去玩躲貓貓喔！</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <span id="happinessBadge" class="text-xs font-black bg-pink-100 text-pink-700 px-3 py-1 rounded-full">❤️ 開心度 0</span>
                         <span id="petCountBadge" class="text-xs font-black bg-cyan-100 text-cyan-800 px-3 py-1 rounded-full">已擁有 0 / 8 隻</span>
+                        <button id="toggleAquariumBtn" onclick="toggleAquariumCollapse()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-black text-xs px-3 py-1.5 rounded-xl">
+                            🔼 收起水族館
+                        </button>
                     </div>
                 </div>
 
-                <!-- 餵食互動提示條 -->
-                <div id="feedingToast" class="hidden mb-2.5 text-center text-xs sm:text-sm font-black text-emerald-800 bg-emerald-100 border-2 border-emerald-300 py-2 px-3 rounded-xl"></div>
+                <!-- 可收合主體區 -->
+                <div id="aquariumCollapsibleBody" class="space-y-4">
+                    <!-- 餵食互動提示條 -->
+                    <div id="feedingToast" class="hidden text-center text-xs sm:text-sm font-black text-emerald-800 bg-emerald-100 border-2 border-emerald-300 py-2 px-3 rounded-xl"></div>
 
-                <!-- 水族館展示池 -->
-                <div id="aquariumTank" class="min-h-[104px] bg-gradient-to-b from-cyan-100/80 to-blue-200/80 border-2 border-cyan-300 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-3 mb-4">
-                    <span class="text-xs font-bold text-sky-700">水族館正在籌備中，快點賺金幣領養第一位海洋小夥伴吧！</span>
-                </div>
+                    <!-- 大型全景動態水族箱 -->
+                    <div id="aquariumScene" onclick="handleAquariumClick(event)" class="relative w-full h-[460px] sm:h-[540px] rounded-3xl overflow-hidden border-4 border-cyan-400 shadow-inner select-none cursor-pointer" style="background: linear-gradient(180deg, #38bdf8 0%, #0284c7 48%, #0369a1 82%, #1e3a8a 100%);">
+                        <div class="absolute inset-0 opacity-25 pointer-events-none" style="background: radial-gradient(circle at 25% 0%, #ffffff 0%, transparent 55%), radial-gradient(circle at 75% 0%, #bae6fd 0%, transparent 50%);"></div>
+                        <div id="aquariumBubbles" class="absolute inset-0 pointer-events-none"></div>
+                        <div class="absolute bottom-0 inset-x-0 h-14 bg-gradient-to-t from-amber-300 via-amber-200 to-yellow-100/90 border-t-2 border-amber-300/80 pointer-events-none"></div>
+                        <div id="aquariumHintPill" class="absolute top-2.5 left-3 z-20 bg-white/85 backdrop-blur-xs text-sky-950 font-black text-[11px] px-3 py-1 rounded-full shadow">
+                            💡 提示：買「神秘山洞 🪨」後點擊山洞，動物就會游進去躲貓貓！
+                        </div>
+                        <div id="aquariumDecorLayer" class="absolute inset-x-0 bottom-3 h-36 z-10 pointer-events-none"></div>
+                        <div id="aquariumFoodLayer" class="absolute inset-0 z-20 pointer-events-none"></div>
+                        <div id="aquariumPetsLayer" class="absolute inset-0 z-20 pointer-events-none"></div>
+                    </div>
 
-                <!-- 商店分頁切換 -->
-                <div class="flex items-center gap-2 mb-3 border-b-2 border-sky-100 pb-2">
-                    <button id="shopTabPets" onclick="switchShopTab('pets')" class="px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white shadow">🐬 領養海洋寵物 Pets</button>
-                    <button id="shopTabFood" onclick="switchShopTab('food')" class="px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-100 text-amber-900 hover:bg-amber-200 transition">🍤 海洋生物食物 Pet Food</button>
-                </div>
-
-                <!-- 分頁 1: 寵物領養區 -->
-                <div id="petShopGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-
-                <!-- 分頁 2: 海洋生物食物區 -->
-                <div id="foodShopSection" class="hidden space-y-3">
-                    <div id="foodInventoryBar" class="bg-amber-50/90 border border-amber-200 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-black text-amber-900">🎒 我的飼料背包（點選直接餵食寵物）：</span>
-                        <div id="foodBagItems" class="flex flex-wrap gap-1.5">
-                            <span class="text-xs font-bold text-slate-400">選購食物中，快在下方挑選吧！</span>
+                    <!-- 每隻寵物的等級與 EXP 經驗值進度條 -->
+                    <div id="petStatsPanel" class="bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-black text-sky-950">📊 寵物成長檔案 & EXP 經驗值進度條（默書答對或餵美食皆可升級！）</span>
+                            <button id="callOutCaveBtn" onclick="releasePetsFromCave()" class="hidden text-xs font-black bg-amber-400 hover:bg-amber-500 text-amber-950 px-2.5 py-1 rounded-lg shadow-xs">
+                                📣 呼喚動物出洞
+                            </button>
+                        </div>
+                        <div id="petExpGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+                            <div class="col-span-full text-center text-xs font-bold text-slate-400 py-2">領養第一隻海洋寵物後，這裡會顯示牠的等級與 EXP 進度條！</div>
                         </div>
                     </div>
-                    <div id="foodShopGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+                    <!-- 商店 3 分頁切換 -->
+                    <div class="flex flex-wrap items-center gap-2 border-b-2 border-sky-100 pb-2">
+                        <button id="shopTabPets" onclick="switchShopTab('pets')" class="px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white shadow">🐬 領養海洋寵物 Pets</button>
+                        <button id="shopTabFood" onclick="switchShopTab('food')" class="px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-100 text-amber-900 hover:bg-amber-200 transition">🍤 美食升級 Pet Food</button>
+                        <button id="shopTabDecor" onclick="switchShopTab('decor')" class="px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-100 text-purple-900 hover:bg-purple-200 transition">🪨 山洞與珊瑚 Decor</button>
+                    </div>
+
+                    <!-- 分頁 1: 寵物領養區 -->
+                    <div id="petShopGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+                    <!-- 分頁 2: 海洋生物食物區 -->
+                    <div id="foodShopSection" class="hidden space-y-3">
+                        <div id="foodInventoryBar" class="bg-amber-50/90 border border-amber-200 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-black text-amber-900">🎒 我的飼料背包（點選投餵，魚兒會全部游過來搶吃並升 EXP！）：</span>
+                            <div id="foodBagItems" class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-bold text-slate-400">選購食物中，快在下方挑選吧！</span>
+                            </div>
+                        </div>
+                        <div id="foodShopGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                    </div>
+
+                    <!-- 分頁 3: 山洞與珊瑚裝飾區 -->
+                    <div id="decorShopSection" class="hidden space-y-2">
+                        <p class="text-xs font-bold text-purple-800 bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-200">
+                            ✨ 購買「神秘岩石山洞 🪨」或「海底夢幻城堡 🏰」後，直接點擊水族箱裡的山洞/城堡，魚兒就會游進去躲起來喔！
+                        </p>
+                        <div id="decorShopGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                    </div>
                 </div>
             </div>
 
@@ -998,11 +1055,22 @@
         ];
 
         const OCEAN_FOODS = [
-            { id: 'seaweed', name: '香脆海藻片', emoji: '🌿', cost: 5, happy: 10, desc: '健康海藻小零食' },
-            { id: 'shrimp', name: '鮮甜小蝦米', emoji: '🦐', cost: 10, happy: 22, desc: '海豚和海龜最愛' },
-            { id: 'shellcake', name: '貝殼小餅乾', emoji: '🐚', cost: 15, happy: 35, desc: '香噴噴海底點心' },
-            { id: 'coralfeast', name: '彩虹珊瑚大餐', emoji: '🍱', cost: 25, happy: 65, desc: '超級豪華營養餐' }
+            { id: 'seaweed', name: '香脆海藻片', emoji: '🌿', cost: 5, happy: 10, exp: 30, desc: '健康海藻小零食' },
+            { id: 'shrimp', name: '鮮甜小蝦米', emoji: '🦐', cost: 10, happy: 22, exp: 65, desc: '海豚和海龜最愛' },
+            { id: 'shellcake', name: '貝殼小餅乾', emoji: '🐚', cost: 15, happy: 35, exp: 110, desc: '香噴噴海底點心' },
+            { id: 'coralfeast', name: '彩虹珊瑚大餐', emoji: '🍱', cost: 25, happy: 65, exp: 200, desc: '超級豪華升級餐' }
         ];
+
+        const OCEAN_DECORS = [
+            { id: 'seaweed_forest', name: '搖曳海藻叢', emoji: '🌿', cost: 15, x: 10, hideable: false, desc: '隨水波擺動的綠色水草' },
+            { id: 'rainbow_coral', name: '彩虹珊瑚礁', emoji: '🪸', cost: 25, x: 30, hideable: false, desc: '七彩繽紛的漂亮珊瑚' },
+            { id: 'rock_cave', name: '神秘岩石山洞', emoji: '🪨', cost: 35, x: 52, hideable: true, desc: '點擊山洞，動物會游進去躲貓貓！' },
+            { id: 'pearl_shell', name: '珍珠大貝殼', emoji: '🦪', cost: 45, x: 70, hideable: false, desc: '閃閃發光的深海珍珠貝' },
+            { id: 'treasure_chest', name: '沉船寶藏箱', emoji: '🧰', cost: 60, x: 84, hideable: false, desc: '裝滿金幣的神秘寶箱' },
+            { id: 'sea_castle', name: '海底夢幻城堡', emoji: '🏰', cost: 85, x: 20, hideable: true, desc: '點擊城堡，動物也能躲進去玩！' }
+        ];
+
+        const PET_TITLES = ["寶寶", "少年", "勇者", "王者 👑", "傳說海神 🌟"];
 
         // ================= 3. 遊戲全域狀態與 Google Sheets 同步 =================
         const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzrV3oaelJy9Vn_f4rspcffP8th7idn47Q_wG91H-K619PGASIEUOIupdbFcALl_67N/exec";
@@ -1014,6 +1082,7 @@
             currentDict: 4,
             currentPart: 'A',
             shopTab: 'pets',
+            aquariumCollapsed: false,
             qIndex: 0,
             partCorrectCount: 0,
             tilePool: [],
@@ -1022,6 +1091,13 @@
             activeMouthPhonemeId: null,
             gasUrl: localStorage.getItem('p2_dict_gas_url') || DEFAULT_GAS_URL,
             cloudRecords: []
+        };
+
+        const aquariumSim = {
+            entities: {},
+            activeFood: null,
+            hidingTarget: null,
+            rafId: null
         };
 
         // ================= 4. 登入、本地儲存與 HUD 更新 =================
@@ -1042,6 +1118,8 @@
             if (saved) {
                 state.student = JSON.parse(saved);
                 if (!state.student.foodBag) state.student.foodBag = {};
+                if (!state.student.petStats) state.student.petStats = {};
+                if (!state.student.decors) state.student.decors = [];
                 if (typeof state.student.happiness !== 'number') state.student.happiness = 0;
             } else {
                 state.student = {
@@ -1050,6 +1128,8 @@
                     coins: 0,
                     score: 0,
                     pets: [],
+                    petStats: {},
+                    decors: [],
                     foodBag: {},
                     happiness: 0,
                     completed: {}
@@ -1064,7 +1144,9 @@
 
             updateHud();
             selectDictation(state.currentDict);
+            initAquariumBubbles();
             renderAquarium();
+            startAquariumLoop();
         }
 
         function saveStudent() {
@@ -1075,6 +1157,10 @@
 
         function logoutStudent() {
             state.student = null;
+            if (aquariumSim.rafId) {
+                cancelAnimationFrame(aquariumSim.rafId);
+                aquariumSim.rafId = null;
+            }
             document.getElementById('lobbyView').classList.add('hidden');
             document.getElementById('arenaView').classList.add('hidden');
             document.getElementById('hudBar').classList.add('hidden');
@@ -1151,39 +1237,396 @@
             state.shopTab = tab;
             const tabPets = document.getElementById('shopTabPets');
             const tabFood = document.getElementById('shopTabFood');
+            const tabDecor = document.getElementById('shopTabDecor');
             const petGrid = document.getElementById('petShopGrid');
             const foodSec = document.getElementById('foodShopSection');
+            const decorSec = document.getElementById('decorShopSection');
+
+            tabPets.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-100 text-sky-900 hover:bg-sky-200 transition";
+            tabFood.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-100 text-amber-900 hover:bg-amber-200 transition";
+            tabDecor.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-100 text-purple-900 hover:bg-purple-200 transition";
+            petGrid.classList.add('hidden');
+            foodSec.classList.add('hidden');
+            decorSec.classList.add('hidden');
 
             if (tab === 'pets') {
                 tabPets.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white shadow";
-                tabFood.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-100 text-amber-900 hover:bg-amber-200 transition";
                 petGrid.classList.remove('hidden');
-                foodSec.classList.add('hidden');
-            } else {
+            } else if (tab === 'food') {
                 tabFood.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-500 text-white shadow";
-                tabPets.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-100 text-sky-900 hover:bg-sky-200 transition";
-                petGrid.classList.add('hidden');
                 foodSec.classList.remove('hidden');
+            } else {
+                tabDecor.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white shadow";
+                decorSec.classList.remove('hidden');
             }
+        }
+
+        function toggleAquariumCollapse() {
+            state.aquariumCollapsed = !state.aquariumCollapsed;
+            const body = document.getElementById('aquariumCollapsibleBody');
+            const btn = document.getElementById('toggleAquariumBtn');
+            if (state.aquariumCollapsed) {
+                body.classList.add('hidden');
+                btn.textContent = "🔽 展開水族館";
+            } else {
+                body.classList.remove('hidden');
+                btn.textContent = "🔼 收起水族館";
+            }
+        }
+
+        function initAquariumBubbles() {
+            const container = document.getElementById('aquariumBubbles');
+            if (!container || container.children.length > 0) return;
+            let html = '';
+            for (let i = 0; i < 16; i++) {
+                const left = 5 + (i * 6.1) % 90;
+                const size = 6 + (i % 4) * 4;
+                const dur = 4 + (i % 5) * 1.3;
+                const delay = (i * 0.7) % 5;
+                html += `<div class="water-bubble" style="left:${left}%; width:${size}px; height:${size}px; animation-duration:${dur}s; animation-delay:${delay}s;"></div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function getPetExpNeeded(level) {
+            return level * 100;
+        }
+
+        function getPetLevelInfo(petId) {
+            if (!state.student) return { level: 1, exp: 0, needed: 100, pct: 0, title: PET_TITLES[0] };
+            if (!state.student.petStats) state.student.petStats = {};
+            if (!state.student.petStats[petId]) {
+                state.student.petStats[petId] = { level: 1, exp: 0 };
+            }
+            const stat = state.student.petStats[petId];
+            const needed = getPetExpNeeded(stat.level);
+            const isMax = stat.level >= 5;
+            const pct = isMax ? 100 : Math.min(100, Math.round((stat.exp / needed) * 100));
+            const title = PET_TITLES[Math.min(stat.level - 1, PET_TITLES.length - 1)];
+            return { level: stat.level, exp: stat.exp, needed, pct, title, isMax };
+        }
+
+        function grantPetExp(amount) {
+            if (!state.student || !state.student.pets || state.student.pets.length === 0) return [];
+            const leveledUpNames = [];
+            state.student.pets.forEach(pid => {
+                if (!state.student.petStats) state.student.petStats = {};
+                if (!state.student.petStats[pid]) state.student.petStats[pid] = { level: 1, exp: 0 };
+                const stat = state.student.petStats[pid];
+                if (stat.level >= 5) return;
+                stat.exp += amount;
+                while (stat.level < 5 && stat.exp >= getPetExpNeeded(stat.level)) {
+                    stat.exp -= getPetExpNeeded(stat.level);
+                    stat.level++;
+                    const petMeta = OCEAN_PETS.find(p => p.id === pid);
+                    if (petMeta) {
+                        leveledUpNames.push(`${petMeta.emoji}${petMeta.name} 升至 Lv.${stat.level}！`);
+                    }
+                }
+            });
+            saveStudent();
+            return leveledUpNames;
+        }
+
+        function syncAquariumEntities() {
+            if (!state.student) return;
+            const owned = state.student.pets || [];
+            owned.forEach((pid, idx) => {
+                if (!aquariumSim.entities[pid]) {
+                    aquariumSim.entities[pid] = {
+                        x: 18 + ((idx * 17) % 64),
+                        y: 26 + ((idx * 19) % 44),
+                        vx: (idx % 2 === 0 ? 1 : -1) * (0.14 + (idx % 3) * 0.04),
+                        vy: (idx % 2 === 0 ? 0.05 : -0.05),
+                        dir: idx % 2 === 0 ? 1 : -1,
+                        eatingUntil: 0,
+                        inCave: false
+                    };
+                }
+            });
+            Object.keys(aquariumSim.entities).forEach(pid => {
+                if (!owned.includes(pid)) delete aquariumSim.entities[pid];
+            });
+        }
+
+        function startAquariumLoop() {
+            if (aquariumSim.rafId) cancelAnimationFrame(aquariumSim.rafId);
+            const tick = () => {
+                updateAquariumPhysics();
+                aquariumSim.rafId = requestAnimationFrame(tick);
+            };
+            aquariumSim.rafId = requestAnimationFrame(tick);
+        }
+
+        function updateAquariumPhysics() {
+            if (!state.student || state.aquariumCollapsed) return;
+            const owned = state.student.pets || [];
+            if (owned.length === 0) return;
+
+            const now = Date.now();
+            if (aquariumSim.activeFood && now > aquariumSim.activeFood.expiresAt) {
+                aquariumSim.activeFood = null;
+                const foodLayer = document.getElementById('aquariumFoodLayer');
+                if (foodLayer) foodLayer.innerHTML = '';
+            }
+
+            if (aquariumSim.hidingTarget && now > aquariumSim.hidingTarget.until) {
+                aquariumSim.hidingTarget = null;
+                const callBtn = document.getElementById('callOutCaveBtn');
+                if (callBtn) callBtn.classList.add('hidden');
+            }
+
+            owned.forEach((pid, idx) => {
+                const ent = aquariumSim.entities[pid];
+                const el = document.getElementById(`swimPet_${pid}`);
+                if (!ent || !el) return;
+
+                const info = getPetLevelInfo(pid);
+                const baseScale = 0.92 + (info.level - 1) * 0.14;
+                let statusBubble = '';
+                let extraScale = 1.0;
+                let opacity = 1.0;
+
+                if (aquariumSim.activeFood) {
+                    ent.inCave = false;
+                    const targetX = aquariumSim.activeFood.x + ((idx % 3) - 1) * 5;
+                    const targetY = aquariumSim.activeFood.y - 3;
+                    const dx = targetX - ent.x;
+                    const dy = targetY - ent.y;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist > 3.5) {
+                        ent.x += (dx / dist) * 0.65;
+                        ent.y += (dy / dist) * 0.55;
+                        if (Math.abs(dx) > 0.3) ent.dir = dx > 0 ? 1 : -1;
+                        statusBubble = '😋 衝啊！';
+                    } else {
+                        ent.eatingUntil = now + 800;
+                        statusBubble = '❤️ 好好吃！';
+                        extraScale = 1.15 + Math.sin(now / 80) * 0.08;
+                    }
+                } else if (aquariumSim.hidingTarget) {
+                    const caveX = aquariumSim.hidingTarget.x + ((idx % 3) - 1) * 2.2;
+                    const caveY = aquariumSim.hidingTarget.y;
+                    const dx = caveX - ent.x;
+                    const dy = caveY - ent.y;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist > 2.8) {
+                        ent.x += (dx / dist) * 0.55;
+                        ent.y += (dy / dist) * 0.45;
+                        if (Math.abs(dx) > 0.3) ent.dir = dx > 0 ? 1 : -1;
+                        statusBubble = '💨 躲進山洞！';
+                    } else {
+                        ent.inCave = true;
+                        extraScale = 0.68;
+                        opacity = 0.55;
+                        statusBubble = '🙈 躲貓貓...';
+                    }
+                } else {
+                    ent.inCave = false;
+                    ent.x += ent.vx;
+                    ent.y += ent.vy + Math.sin(now / 650 + idx) * 0.04;
+
+                    if (ent.x <= 8) {
+                        ent.x = 8;
+                        ent.vx = Math.abs(ent.vx);
+                        ent.dir = 1;
+                    } else if (ent.x >= 90) {
+                        ent.x = 90;
+                        ent.vx = -Math.abs(ent.vx);
+                        ent.dir = -1;
+                    }
+
+                    if (ent.y <= 16) {
+                        ent.y = 16;
+                        ent.vy = Math.abs(ent.vy);
+                    } else if (ent.y >= 72) {
+                        ent.y = 72;
+                        ent.vy = -Math.abs(ent.vy);
+                    }
+                }
+
+                el.style.left = `${ent.x}%`;
+                el.style.top = `${ent.y}%`;
+                el.style.opacity = opacity;
+                el.style.zIndex = ent.inCave ? '12' : '22';
+
+                const emojiWrap = el.querySelector('.pet-emoji-flip');
+                if (emojiWrap) {
+                    const flipX = ent.dir === 1 ? -1 : 1;
+                    emojiWrap.style.transform = `scaleX(${flipX}) scale(${(baseScale * extraScale).toFixed(2)})`;
+                }
+
+                const bubbleEl = el.querySelector('.pet-status-bubble');
+                if (bubbleEl) {
+                    if (statusBubble) {
+                        bubbleEl.textContent = statusBubble;
+                        bubbleEl.classList.remove('hidden');
+                    } else {
+                        bubbleEl.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        function enterCaveHideAndSeek(decorId, event) {
+            if (event) event.stopPropagation();
+            if (!state.student || !state.student.pets || state.student.pets.length === 0) {
+                showFeedingToast("⚠️ 水族館裡還沒有海洋寵物喔！先領養一隻再點擊山洞吧！");
+                return;
+            }
+            const decor = OCEAN_DECORS.find(d => d.id === decorId);
+            if (!decor) return;
+
+            if (aquariumSim.hidingTarget && aquariumSim.hidingTarget.decorId === decorId) {
+                releasePetsFromCave();
+                return;
+            }
+
+            aquariumSim.activeFood = null;
+            const foodLayer = document.getElementById('aquariumFoodLayer');
+            if (foodLayer) foodLayer.innerHTML = '';
+
+            aquariumSim.hidingTarget = {
+                decorId: decor.id,
+                x: decor.x,
+                y: 74,
+                until: Date.now() + 9000
+            };
+
+            const callBtn = document.getElementById('callOutCaveBtn');
+            if (callBtn) callBtn.classList.remove('hidden');
+
+            showFeedingToast(`🪨 噗通！所有海洋寵物都游進「${decor.emoji} ${decor.name}」躲貓貓啦！（再點一次山洞可叫牠們出來）`);
+        }
+
+        function releasePetsFromCave() {
+            aquariumSim.hidingTarget = null;
+            const callBtn = document.getElementById('callOutCaveBtn');
+            if (callBtn) callBtn.classList.add('hidden');
+            showFeedingToast("🐬 海洋寵物們探出頭游出來繼續玩耍啦！");
+        }
+
+        function handleAquariumClick(event) {
+            if (!state.student || !state.student.pets || state.student.pets.length === 0) return;
+            const scene = document.getElementById('aquariumScene');
+            if (!scene) return;
+            const rect = scene.getBoundingClientRect();
+            const clickX = Math.max(10, Math.min(88, ((event.clientX - rect.left) / rect.width) * 100));
+            const clickY = Math.max(18, Math.min(72, ((event.clientY - rect.top) / rect.height) * 100));
+
+            aquariumSim.hidingTarget = null;
+            const callBtn = document.getElementById('callOutCaveBtn');
+            if (callBtn) callBtn.classList.add('hidden');
+
+            Object.values(aquariumSim.entities).forEach((ent, idx) => {
+                const dx = (clickX + ((idx % 3) - 1) * 6) - ent.x;
+                const dy = (clickY + ((idx % 2) - 0.5) * 6) - ent.y;
+                const dist = Math.hypot(dx, dy) || 1;
+                ent.vx = (dx / dist) * 0.28;
+                ent.vy = (dy / dist) * 0.14;
+                ent.dir = ent.vx >= 0 ? 1 : -1;
+            });
         }
 
         function renderAquarium(animateEat = false) {
             if (!state.student) return;
             const owned = state.student.pets || [];
+            const decors = state.student.decors || [];
             const bag = state.student.foodBag || {};
             const happy = state.student.happiness || 0;
 
             document.getElementById('petCountBadge').textContent = `已擁有 ${owned.length} / ${OCEAN_PETS.length} 隻`;
             document.getElementById('happinessBadge').textContent = `❤️ 開心度 ${happy}`;
 
-            const tank = document.getElementById('aquariumTank');
-            if (owned.length === 0) {
-                tank.innerHTML = `<span class="text-xs font-bold text-sky-700">水族館正在籌備中，快點賺金幣領養第一位海洋小夥伴吧！</span>`;
-            } else {
-                tank.innerHTML = owned.map(pid => {
-                    const p = OCEAN_PETS.find(x => x.id === pid);
-                    return p ? `<div class="flex flex-col items-center bg-white/90 px-3.5 py-2 rounded-2xl shadow-sm ${animateEat ? 'animate-eat border-2 border-pink-400' : 'animate-float'}"><span class="text-3xl sm:text-4xl">${p.emoji}</span><span class="text-[11px] font-black text-sky-900 mt-0.5">${p.name}</span></div>` : '';
+            syncAquariumEntities();
+
+            const decorLayer = document.getElementById('aquariumDecorLayer');
+            if (decorLayer) {
+                decorLayer.innerHTML = decors.map(did => {
+                    const d = OCEAN_DECORS.find(x => x.id === did);
+                    if (!d) return '';
+                    if (d.hideable) {
+                        return `
+                            <button onclick="enterCaveHideAndSeek('${d.id}', event)" title="點擊讓動物游進去躲貓貓！"
+                                style="left:${d.x}%; transform:translateX(-50%);"
+                                class="pointer-events-auto absolute bottom-0 flex flex-col items-center group focus:outline-none">
+                                <span class="text-[10px] font-black bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full shadow-md mb-0.5 group-hover:scale-110 transition">👆 點擊躲進洞</span>
+                                <span class="text-5xl sm:text-6xl drop-shadow-lg group-hover:scale-105 transition">${d.emoji}</span>
+                            </button>
+                        `;
+                    }
+                    return `
+                        <div style="left:${d.x}%; transform:translateX(-50%);" class="absolute bottom-1 flex flex-col items-center pointer-events-none">
+                            <span class="text-4xl sm:text-5xl drop-shadow">${d.emoji}</span>
+                        </div>
+                    `;
                 }).join('');
+            }
+
+            const petsLayer = document.getElementById('aquariumPetsLayer');
+            if (petsLayer) {
+                if (owned.length === 0) {
+                    petsLayer.innerHTML = `
+                        <div class="absolute inset-0 flex items-center justify-center p-4">
+                            <div class="bg-white/90 backdrop-blur-xs px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black text-sky-900 shadow-md text-center">
+                                🌊 水族館正在籌備中！默書賺金幣領養第一位海洋小夥伴吧！
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    petsLayer.innerHTML = owned.map(pid => {
+                        const p = OCEAN_PETS.find(x => x.id === pid);
+                        const ent = aquariumSim.entities[pid] || { x: 50, y: 45, dir: 1 };
+                        const info = getPetLevelInfo(pid);
+                        if (!p) return '';
+                        const crown = info.level >= 4 ? '👑' : (info.level >= 2 ? '✨' : '');
+                        return `
+                            <div id="swimPet_${pid}" style="left:${ent.x}%; top:${ent.y}%; transform:translate(-50%, -50%);"
+                                class="absolute flex flex-col items-center transition-opacity duration-300">
+                                <span class="pet-status-bubble hidden text-[10px] font-black bg-pink-500 text-white px-2 py-0.5 rounded-full shadow mb-0.5 whitespace-nowrap"></span>
+                                <div class="pet-emoji-flip text-4xl sm:text-5xl drop-shadow-md transition-transform duration-200">${p.emoji}</div>
+                                <span class="mt-0.5 text-[10px] font-black bg-white/90 text-sky-950 px-2 py-0.5 rounded-full shadow-xs whitespace-nowrap">
+                                    ${crown} Lv.${info.level} ${p.name}
+                                </span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            const expGrid = document.getElementById('petExpGrid');
+            if (expGrid) {
+                if (owned.length === 0) {
+                    expGrid.innerHTML = `<div class="col-span-full text-center text-xs font-bold text-slate-400 py-2">領養第一隻海洋寵物後，這裡會顯示牠的等級與 EXP 進度條！</div>`;
+                } else {
+                    expGrid.innerHTML = owned.map(pid => {
+                        const p = OCEAN_PETS.find(x => x.id === pid);
+                        const info = getPetLevelInfo(pid);
+                        if (!p) return '';
+                        return `
+                            <div class="bg-white border-2 border-sky-200 rounded-2xl p-2.5 shadow-2xs">
+                                <div class="flex items-center justify-between mb-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xl">${p.emoji}</span>
+                                        <div>
+                                            <div class="text-xs font-black text-slate-900">${p.name}</div>
+                                            <div class="text-[10px] font-bold text-indigo-600">${info.title}</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-black px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900">Lv.${info.level}</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-emerald-400 to-cyan-500 transition-all duration-500" style="width:${info.pct}%"></div>
+                                </div>
+                                <div class="text-[10px] font-bold text-slate-500 text-right mt-0.5">
+                                    ${info.isMax ? 'MAX 滿級海神 🌟' : `EXP ${info.exp} / ${info.needed}`}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
             }
 
             const shop = document.getElementById('petShopGrid');
@@ -1212,7 +1655,7 @@
                     if (!f) return '';
                     return `
                         <button onclick="feedPets('${fid}')" class="btn-3d bg-white hover:bg-pink-50 border-2 border-amber-300 px-2.5 py-1 rounded-xl text-xs font-black text-amber-950 flex items-center gap-1">
-                            <span>${f.emoji}</span><span>${f.name} ×${bag[fid]}</span><span class="text-pink-600">(餵食!)</span>
+                            <span>${f.emoji}</span><span>${f.name} ×${bag[fid]}</span><span class="text-pink-600">(投餵 +${f.exp}EXP)</span>
                         </button>
                     `;
                 }).join('');
@@ -1225,13 +1668,32 @@
                     <div class="border-2 border-amber-200 bg-white rounded-2xl p-2.5 text-center flex flex-col items-center justify-between">
                         <div class="text-3xl mb-0.5">${f.emoji}</div>
                         <div class="text-xs font-black text-slate-800">${f.name}</div>
-                        <div class="text-[10px] font-bold text-slate-500">${f.desc} (+${f.happy}❤️)</div>
+                        <div class="text-[10px] font-bold text-slate-500">${f.desc} (+${f.happy}❤️ / +${f.exp}EXP)</div>
                         <button onclick="buyFood('${f.id}')" ${canAfford ? '' : 'disabled'} class="mt-1.5 w-full py-1 rounded-xl text-xs font-black ${canAfford ? 'btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
                             購買 🪙 ${f.cost}
                         </button>
                     </div>
                 `;
             }).join('');
+
+            const decorGrid = document.getElementById('decorShopGrid');
+            if (decorGrid) {
+                decorGrid.innerHTML = OCEAN_DECORS.map(d => {
+                    const hasDecor = decors.includes(d.id);
+                    const canAfford = state.student.coins >= d.cost;
+                    return `
+                        <div class="border-2 ${hasDecor ? 'border-purple-400 bg-purple-50/70' : 'border-purple-100 bg-white'} rounded-2xl p-2.5 text-center flex flex-col items-center justify-between">
+                            <div class="text-3xl mb-0.5">${d.emoji}</div>
+                            <div class="text-xs font-black text-slate-800">${d.name}</div>
+                            <div class="text-[10px] font-bold text-slate-500">${d.desc}</div>
+                            ${hasDecor
+                                ? `<span class="mt-1.5 text-[11px] font-black text-purple-700">${d.hideable ? '已佈置（可點擊躲藏）✓' : '已佈置 ✓'}</span>`
+                                : `<button onclick="buyDecor('${d.id}')" ${canAfford ? '' : 'disabled'} class="mt-1.5 w-full py-1 rounded-xl text-xs font-black ${canAfford ? 'btn-3d bg-purple-600 hover:bg-purple-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">購買 🪙 ${d.cost}</button>`
+                            }
+                        </div>
+                    `;
+                }).join('');
+            }
         }
 
         function showFeedingToast(msg) {
@@ -1241,7 +1703,7 @@
             clearTimeout(window._feedToastTimer);
             window._feedToastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
-            }, 3200);
+            }, 3800);
         }
 
         function buyPet(petId) {
@@ -1250,10 +1712,27 @@
             if (state.student.pets.includes(petId) || state.student.coins < pet.cost) return;
             state.student.coins -= pet.cost;
             state.student.pets.push(petId);
+            if (!state.student.petStats) state.student.petStats = {};
+            state.student.petStats[petId] = { level: 1, exp: 0 };
             saveStudent();
             updateHud();
             renderAquarium(true);
-            showFeedingToast(`🎉 成功領養了「${pet.emoji} ${pet.name}」！快買些美食餵牠吧！`);
+            showFeedingToast(`🎉 成功領養了「${pet.emoji} ${pet.name}」！牠已經游進水族箱啦！`);
+        }
+
+        function buyDecor(decorId) {
+            const decor = OCEAN_DECORS.find(d => d.id === decorId);
+            if (!decor || !state.student) return;
+            if (!state.student.decors) state.student.decors = [];
+            if (state.student.decors.includes(decorId) || state.student.coins < decor.cost) return;
+            state.student.coins -= decor.cost;
+            state.student.decors.push(decorId);
+            saveStudent();
+            updateHud();
+            renderAquarium(false);
+            showFeedingToast(decor.hideable
+                ? `🪨 已佈置「${decor.emoji} ${decor.name}」！快點一點水族箱裡的山洞/城堡，讓動物游進去躲貓貓！`
+                : `🪸 已佈置「${decor.emoji} ${decor.name}」，水族箱變得更美了！`);
         }
 
         function buyFood(foodId) {
@@ -1265,7 +1744,7 @@
             saveStudent();
             updateHud();
             renderAquarium(false);
-            showFeedingToast(`🛍️ 購買了「${food.emoji} ${food.name}」！點擊上方飼料背包即可餵食寵物！`);
+            showFeedingToast(`🛍️ 購買了「${food.emoji} ${food.name}」！點擊上方飼料背包即可投餵寵物！`);
         }
 
         function feedPets(foodId) {
@@ -1279,9 +1758,35 @@
 
             state.student.foodBag[foodId]--;
             state.student.happiness = (state.student.happiness || 0) + food.happy;
+
+            const dropX = 35 + Math.random() * 30;
+            const dropY = 58;
+            aquariumSim.activeFood = {
+                emoji: food.emoji,
+                x: dropX,
+                y: dropY,
+                expiresAt: Date.now() + 3600
+            };
+            aquariumSim.hidingTarget = null;
+            const callBtn = document.getElementById('callOutCaveBtn');
+            if (callBtn) callBtn.classList.add('hidden');
+
+            const foodLayer = document.getElementById('aquariumFoodLayer');
+            if (foodLayer) {
+                foodLayer.innerHTML = `
+                    <div style="left:${dropX}%; top:${dropY}%;" class="food-drop absolute flex flex-col items-center">
+                        <span class="text-4xl drop-shadow-lg">${food.emoji}</span>
+                        <span class="text-[10px] font-black bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full shadow">開餐啦！</span>
+                    </div>
+                `;
+            }
+
+            const leveledUp = grantPetExp(food.exp || 30);
             saveStudent();
             renderAquarium(true);
-            showFeedingToast(`😋 海洋寵物們開心地吃掉了「${food.emoji} ${food.name}」，開心度 +${food.happy} ❤️！`);
+
+            const lvlText = leveledUp.length > 0 ? ` 🎊 升級啦：${leveledUp.join('、')}` : '';
+            showFeedingToast(`😋 寵物們全部游過來吃掉了「${food.emoji} ${food.name}」，全員獲得 +${food.exp || 30} EXP！${lvlText}`);
         }
 
         // ================= 7. 默書作答引擎 =================
@@ -1699,9 +2204,17 @@
 
             if (isCorrect) {
                 state.partCorrectCount++;
+                let lvlUpBanner = '';
                 if (state.student) {
                     state.student.coins += earnedCoins;
                     state.student.score += earnedScore;
+                    const expGain = Math.round(18 * multiplier);
+                    const leveled = grantPetExp(expGain);
+                    if (leveled.length > 0) {
+                        lvlUpBanner = `<div class="mt-1 text-xs font-black text-purple-700 bg-purple-100 inline-block px-3 py-1 rounded-full">🎊 寵物升級：${leveled.join('、')}</div>`;
+                    } else if (state.student.pets && state.student.pets.length > 0) {
+                        lvlUpBanner = `<div class="mt-1 text-xs font-bold text-sky-700">🐬 水族館寵物全員獲得 +${expGain} EXP！</div>`;
+                    }
                     saveStudent();
                     updateHud();
                 }
@@ -1709,6 +2222,7 @@
                 banner.innerHTML = `
                     <div class="text-xl font-black mb-1">🎉 太棒了！完全正確！${useBonus ? '（🏆 無提示 1.2x 加成！）' : ''}</div>
                     <p class="text-sm font-bold">獲得 <span class="text-amber-600 font-black">+${earnedCoins} 🪙</span> 與 <span class="text-indigo-600 font-black">+${earnedScore} ⭐</span></p>
+                    ${lvlUpBanner}
                 `;
                 speakBritishText("Excellent!", 1.0);
             } else {
@@ -1761,7 +2275,7 @@
                     saveLocalMissionLog(record);
                     syncResultToGoogleSheets(record);
                 }
-                alert(`🎊 恭喜完成 Dictation ${state.currentDict} · Part ${state.currentPart}！成績已自動上傳至老師的 Google 試算表與全級龍虎榜！`);
+                showFeedingToast(`🎊 恭喜完成 Dictation ${state.currentDict} · Part ${state.currentPart}！成績已自動上傳至老師的 Google 試算表與全級龍虎榜！`);
                 backToLobby();
             }
         }
@@ -2159,7 +2673,6 @@
                 });
             });
 
-            alert(`✅ 成功匯入並自動配對了 ${matchedCount} 個音素的嘴型影片/圖片！`);
             renderPhonicsCards('vowels');
         }
 
