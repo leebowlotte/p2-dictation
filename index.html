@@ -246,10 +246,10 @@
                         <div id="aquariumBubbles" class="absolute inset-0 pointer-events-none"></div>
                         <div class="absolute bottom-0 inset-x-0 h-14 bg-gradient-to-t from-amber-300 via-amber-200 to-yellow-100/90 border-t-2 border-amber-300/80 pointer-events-none"></div>
                         <div id="aquariumHintPill" class="absolute top-2.5 left-3 z-20 bg-white/85 backdrop-blur-xs text-sky-950 font-black text-[11px] px-3 py-1 rounded-full shadow">
-                            💡 提示：買「神秘山洞 🪨」後點擊山洞，動物就會游進去躲貓貓！
+                            💡 提示：按住「山洞／珊瑚／食物」可自由拖曳移動位置！輕點山洞可讓動物躲貓貓！
                         </div>
-                        <div id="aquariumDecorLayer" class="absolute inset-x-0 bottom-3 h-36 z-10 pointer-events-none"></div>
-                        <div id="aquariumFoodLayer" class="absolute inset-0 z-20 pointer-events-none"></div>
+                        <div id="aquariumDecorLayer" class="absolute inset-0 z-15 pointer-events-none"></div>
+                        <div id="aquariumFoodLayer" class="absolute inset-0 z-25 pointer-events-none"></div>
                         <div id="aquariumPetsLayer" class="absolute inset-0 z-20 pointer-events-none"></div>
                     </div>
 
@@ -487,8 +487,8 @@
             <div id="teacherLockBox" class="p-6 sm:p-10 text-center space-y-4 max-w-md mx-auto my-auto">
                 <div class="text-5xl">🔐</div>
                 <h4 class="text-lg font-black text-slate-800">請輸入老師後台密碼</h4>
-                <p class="text-xs font-bold text-slate-500">預設教師密碼：<span class="font-mono bg-slate-100 px-2 py-0.5 rounded text-emerald-700">1234</span></p>
-                <input id="teacherPassInput" type="password" placeholder="輸入密碼 (1234)" onkeydown="if(event.key==='Enter') unlockTeacherDashboard()" class="w-full px-4 py-2.5 rounded-2xl border-2 border-emerald-300 text-center font-black text-lg focus:outline-none focus:border-emerald-600">
+                <p class="text-xs font-bold text-slate-500">僅限授權教師進入查看全級成績與設定</p>
+                <input id="teacherPassInput" type="password" placeholder="請輸入教師密碼" onkeydown="if(event.key==='Enter') unlockTeacherDashboard()" class="w-full px-4 py-2.5 rounded-2xl border-2 border-emerald-300 text-center font-black text-lg focus:outline-none focus:border-emerald-600">
                 <p id="teacherPassErr" class="hidden text-xs font-bold text-rose-600">❌ 密碼不正確，請再試一次！</p>
                 <button onclick="unlockTeacherDashboard()" class="btn-3d w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-2xl">解鎖進入後台 Unlock 🔓</button>
             </div>
@@ -1097,10 +1097,25 @@
             entities: {},
             activeFood: null,
             hidingTarget: null,
+            dragState: null,
             rafId: null
         };
 
         // ================= 4. 登入、本地儲存與 HUD 更新 =================
+        function safeGetStorage(key) {
+            try {
+                return localStorage.getItem(key);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function safeSetStorage(key, val) {
+            try {
+                localStorage.setItem(key, val);
+            } catch (e) {}
+        }
+
         function handleLogin() {
             const cls = document.getElementById('loginClass').value;
             const rawName = document.getElementById('loginName').value.trim();
@@ -1113,13 +1128,21 @@
             errEl.classList.add('hidden');
 
             const storageKey = `p2_ocean_student_${cls}_${rawName.toLowerCase()}`;
-            const saved = localStorage.getItem(storageKey);
+            const saved = safeGetStorage(storageKey);
 
             if (saved) {
-                state.student = JSON.parse(saved);
+                try {
+                    state.student = JSON.parse(saved);
+                } catch (e) {
+                    state.student = null;
+                }
+            }
+
+            if (state.student) {
                 if (!state.student.foodBag) state.student.foodBag = {};
                 if (!state.student.petStats) state.student.petStats = {};
                 if (!state.student.decors) state.student.decors = [];
+                if (!state.student.decorPositions) state.student.decorPositions = {};
                 if (typeof state.student.happiness !== 'number') state.student.happiness = 0;
             } else {
                 state.student = {
@@ -1130,6 +1153,7 @@
                     pets: [],
                     petStats: {},
                     decors: [],
+                    decorPositions: {},
                     foodBag: {},
                     happiness: 0,
                     completed: {}
@@ -1152,7 +1176,7 @@
         function saveStudent() {
             if (!state.student) return;
             const storageKey = `p2_ocean_student_${state.student.class}_${state.student.name.toLowerCase()}`;
-            localStorage.setItem(storageKey, JSON.stringify(state.student));
+            safeSetStorage(storageKey, JSON.stringify(state.student));
         }
 
         function logoutStudent() {
@@ -1484,14 +1508,15 @@
                 return;
             }
 
+            const pos = getDecorPos(decor);
             aquariumSim.activeFood = null;
             const foodLayer = document.getElementById('aquariumFoodLayer');
             if (foodLayer) foodLayer.innerHTML = '';
 
             aquariumSim.hidingTarget = {
                 decorId: decor.id,
-                x: decor.x,
-                y: 74,
+                x: pos.x,
+                y: pos.y,
                 until: Date.now() + 9000
             };
 
@@ -1507,6 +1532,104 @@
             if (callBtn) callBtn.classList.add('hidden');
             showFeedingToast("🐬 海洋寵物們探出頭游出來繼續玩耍啦！");
         }
+
+        function getDecorPos(decor) {
+            if (state.student && state.student.decorPositions && state.student.decorPositions[decor.id]) {
+                return state.student.decorPositions[decor.id];
+            }
+            return { x: decor.x, y: 84 };
+        }
+
+        function startAquariumDrag(type, id, event) {
+            event.stopPropagation();
+            if (event.cancelable) event.preventDefault();
+            const pt = event.touches ? event.touches[0] : event;
+            let origX = 50, origY = 60;
+
+            if (type === 'decor') {
+                const d = OCEAN_DECORS.find(x => x.id === id);
+                if (!d) return;
+                const pos = getDecorPos(d);
+                origX = pos.x;
+                origY = pos.y;
+            } else if (type === 'food' && aquariumSim.activeFood) {
+                origX = aquariumSim.activeFood.x;
+                origY = aquariumSim.activeFood.y;
+                aquariumSim.activeFood.expiresAt = Math.max(aquariumSim.activeFood.expiresAt, Date.now() + 4500);
+            }
+
+            aquariumSim.dragState = {
+                type,
+                id,
+                startX: pt.clientX,
+                startY: pt.clientY,
+                origX,
+                origY,
+                moved: false
+            };
+        }
+
+        function handleGlobalAquariumMove(event) {
+            if (!aquariumSim.dragState) return;
+            const scene = document.getElementById('aquariumScene');
+            if (!scene) return;
+            const pt = event.touches ? event.touches[0] : event;
+            const rect = scene.getBoundingClientRect();
+
+            const dxPx = pt.clientX - aquariumSim.dragState.startX;
+            const dyPx = pt.clientY - aquariumSim.dragState.startY;
+            if (Math.hypot(dxPx, dyPx) > 5) {
+                aquariumSim.dragState.moved = true;
+            }
+
+            const newX = Math.max(8, Math.min(92, aquariumSim.dragState.origX + (dxPx / rect.width) * 100));
+            const newY = Math.max(20, Math.min(90, aquariumSim.dragState.origY + (dyPx / rect.height) * 100));
+
+            if (aquariumSim.dragState.type === 'decor' && state.student) {
+                if (!state.student.decorPositions) state.student.decorPositions = {};
+                state.student.decorPositions[aquariumSim.dragState.id] = { x: newX, y: newY };
+                const el = document.getElementById(`decorItem_${aquariumSim.dragState.id}`);
+                if (el) {
+                    el.style.left = `${newX}%`;
+                    el.style.top = `${newY}%`;
+                }
+                if (aquariumSim.hidingTarget && aquariumSim.hidingTarget.decorId === aquariumSim.dragState.id) {
+                    aquariumSim.hidingTarget.x = newX;
+                    aquariumSim.hidingTarget.y = newY;
+                }
+            } else if (aquariumSim.dragState.type === 'food' && aquariumSim.activeFood) {
+                aquariumSim.activeFood.x = newX;
+                aquariumSim.activeFood.y = newY;
+                aquariumSim.activeFood.expiresAt = Date.now() + 3600;
+                const foodEl = document.getElementById('activeFoodNode');
+                if (foodEl) {
+                    foodEl.style.left = `${newX}%`;
+                    foodEl.style.top = `${newY}%`;
+                }
+            }
+        }
+
+        function handleGlobalAquariumEnd() {
+            if (!aquariumSim.dragState) return;
+            const finished = aquariumSim.dragState;
+            aquariumSim.dragState = null;
+
+            if (finished.type === 'decor') {
+                if (finished.moved) {
+                    saveStudent();
+                } else {
+                    const d = OCEAN_DECORS.find(x => x.id === finished.id);
+                    if (d && d.hideable) {
+                        enterCaveHideAndSeek(d.id);
+                    }
+                }
+            }
+        }
+
+        window.addEventListener('mousemove', handleGlobalAquariumMove);
+        window.addEventListener('touchmove', handleGlobalAquariumMove, { passive: false });
+        window.addEventListener('mouseup', handleGlobalAquariumEnd);
+        window.addEventListener('touchend', handleGlobalAquariumEnd);
 
         function handleAquariumClick(event) {
             if (!state.student || !state.student.pets || state.student.pets.length === 0) return;
@@ -1547,19 +1670,29 @@
                 decorLayer.innerHTML = decors.map(did => {
                     const d = OCEAN_DECORS.find(x => x.id === did);
                     if (!d) return '';
+                    const pos = getDecorPos(d);
                     if (d.hideable) {
                         return `
-                            <button onclick="enterCaveHideAndSeek('${d.id}', event)" title="點擊讓動物游進去躲貓貓！"
-                                style="left:${d.x}%; transform:translateX(-50%);"
-                                class="pointer-events-auto absolute bottom-0 flex flex-col items-center group focus:outline-none">
-                                <span class="text-[10px] font-black bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full shadow-md mb-0.5 group-hover:scale-110 transition">👆 點擊躲進洞</span>
+                            <div id="decorItem_${d.id}"
+                                onmousedown="startAquariumDrag('decor', '${d.id}', event)"
+                                ontouchstart="startAquariumDrag('decor', '${d.id}', event)"
+                                title="按住可拖曳移動，輕點可讓動物游進去躲貓貓！"
+                                style="left:${pos.x}%; top:${pos.y}%; transform:translate(-50%, -50%); touch-action:none;"
+                                class="pointer-events-auto absolute flex flex-col items-center group cursor-grab active:cursor-grabbing select-none">
+                                <span class="text-[10px] font-black bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full shadow-md mb-0.5 group-hover:scale-110 transition whitespace-nowrap">✋拖曳 / 👆躲貓貓</span>
                                 <span class="text-5xl sm:text-6xl drop-shadow-lg group-hover:scale-105 transition">${d.emoji}</span>
-                            </button>
+                            </div>
                         `;
                     }
                     return `
-                        <div style="left:${d.x}%; transform:translateX(-50%);" class="absolute bottom-1 flex flex-col items-center pointer-events-none">
-                            <span class="text-4xl sm:text-5xl drop-shadow">${d.emoji}</span>
+                        <div id="decorItem_${d.id}"
+                            onmousedown="startAquariumDrag('decor', '${d.id}', event)"
+                            ontouchstart="startAquariumDrag('decor', '${d.id}', event)"
+                            title="按住可自由拖曳移動位置！"
+                            style="left:${pos.x}%; top:${pos.y}%; transform:translate(-50%, -50%); touch-action:none;"
+                            class="pointer-events-auto absolute flex flex-col items-center group cursor-grab active:cursor-grabbing select-none">
+                            <span class="opacity-0 group-hover:opacity-100 transition text-[9px] font-black bg-white/90 text-sky-900 px-1.5 py-0.5 rounded-full shadow mb-0.5 whitespace-nowrap">✋ 拖曳移動</span>
+                            <span class="text-4xl sm:text-5xl drop-shadow group-hover:scale-110 transition">${d.emoji}</span>
                         </div>
                     `;
                 }).join('');
@@ -1774,9 +1907,13 @@
             const foodLayer = document.getElementById('aquariumFoodLayer');
             if (foodLayer) {
                 foodLayer.innerHTML = `
-                    <div style="left:${dropX}%; top:${dropY}%;" class="food-drop absolute flex flex-col items-center">
+                    <div id="activeFoodNode"
+                        onmousedown="startAquariumDrag('food', 'active', event)"
+                        ontouchstart="startAquariumDrag('food', 'active', event)"
+                        style="left:${dropX}%; top:${dropY}%; transform:translate(-50%, -50%); touch-action:none;"
+                        class="food-drop pointer-events-auto absolute flex flex-col items-center cursor-grab active:cursor-grabbing select-none">
                         <span class="text-4xl drop-shadow-lg">${food.emoji}</span>
-                        <span class="text-[10px] font-black bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full shadow">開餐啦！</span>
+                        <span class="text-[10px] font-black bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full shadow whitespace-nowrap">✋ 拖動食物引魚群！</span>
                     </div>
                 `;
             }
