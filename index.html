@@ -230,14 +230,14 @@
             <div class="bubble-card p-4 sm:p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div>
-                        <h2 class="text-base sm:text-lg font-black text-sky-950">🐠 我的夢幻海底水族館 & 寵物升級</h2>
-                        <p class="text-xs font-bold text-slate-500">默書或餵食可累積 EXP 升級！點擊「山洞 🪨」可讓動物躲進去玩躲貓貓喔！</p>
+                        <h2 class="text-base sm:text-lg font-black text-sky-950">🐠 我的夢幻海底水族館 & 寵物升級 · My Ocean Aquarium & Pet Growth</h2>
+                        <p class="text-xs font-bold text-slate-500">默書或餵食可累積 EXP 升級！點擊「山洞 🪨」可讓動物躲進去玩躲貓貓喔！<br><span class="text-[11px] text-sky-700">Earn EXP from dictation & feeding! Tap the Rock Cave 🪨 to play Hide & Seek!</span></p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <span id="happinessBadge" class="text-xs font-black bg-pink-100 text-pink-700 px-3 py-1 rounded-full">❤️ 開心度 0</span>
-                        <span id="petCountBadge" class="text-xs font-black bg-cyan-100 text-cyan-800 px-3 py-1 rounded-full">已擁有 0 / 8 隻</span>
+                        <span id="happinessBadge" class="text-xs font-black bg-pink-100 text-pink-700 px-3 py-1 rounded-full">❤️ 開心度 Happiness 0</span>
+                        <span id="petCountBadge" class="text-xs font-black bg-cyan-100 text-cyan-800 px-3 py-1 rounded-full">已擁有 Owned 0 / 8</span>
                         <button id="toggleAquariumBtn" onclick="toggleAquariumCollapse()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-black text-xs px-3 py-1.5 rounded-xl">
-                            🔼 收起水族館
+                            🔼 收起水族館 Hide Tank
                         </button>
                     </div>
                 </div>
@@ -252,8 +252,8 @@
                         <div class="absolute inset-0 opacity-25 pointer-events-none" style="background: radial-gradient(circle at 25% 0%, #ffffff 0%, transparent 55%), radial-gradient(circle at 75% 0%, #bae6fd 0%, transparent 50%);"></div>
                         <div id="aquariumBubbles" class="absolute inset-0 pointer-events-none"></div>
                         <div class="absolute bottom-0 inset-x-0 h-14 bg-gradient-to-t from-amber-300 via-amber-200 to-yellow-100/90 border-t-2 border-amber-300/80 pointer-events-none"></div>
-                        <div id="aquariumHintPill" class="absolute top-2.5 left-3 z-20 bg-white/85 backdrop-blur-xs text-sky-950 font-black text-[11px] px-3 py-1 rounded-full shadow">
-                            💡 提示：按住「山洞／珊瑚／食物」可自由拖曳移動位置！輕點山洞可讓動物躲貓貓！
+                        <div id="aquariumHintPill" class="absolute top-2.5 left-3 z-20 bg-white/90 backdrop-blur-xs text-sky-950 font-black text-[11px] px-3 py-1 rounded-full shadow">
+                            💡 拖曳「山洞/珊瑚」移動位置！輕點山洞玩躲貓貓！Drag Decor to move · Tap Cave for Hide & Seek!
                         </div>
                         <div id="aquariumDecorLayer" class="absolute inset-0 z-15 pointer-events-none"></div>
                         <div id="aquariumFoodLayer" class="absolute inset-0 z-25 pointer-events-none"></div>
@@ -262,14 +262,14 @@
 
                     <!-- 每隻寵物的等級與 EXP 經驗值進度條 -->
                     <div id="petStatsPanel" class="bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-3">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-black text-sky-950">📊 寵物成長檔案 & EXP 經驗值進度條（默書答對或餵美食皆可升級！）</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-black text-sky-950">📊 寵物成長檔案 & EXP 進度條 · Pet Growth & EXP Progress（默書或餵食皆可升級 Level Up!）</span>
                             <button id="callOutCaveBtn" onclick="releasePetsFromCave()" class="hidden text-xs font-black bg-amber-400 hover:bg-amber-500 text-amber-950 px-2.5 py-1 rounded-lg shadow-xs">
-                                📣 呼喚動物出洞
+                                📣 呼喚動物出洞 Call Out Pets
                             </button>
                         </div>
                         <div id="petExpGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
-                            <div class="col-span-full text-center text-xs font-bold text-slate-400 py-2">領養第一隻海洋寵物後，這裡會顯示牠的等級與 EXP 進度條！</div>
+                            <div class="col-span-full text-center text-xs font-bold text-slate-400 py-2">領養第一隻海洋寵物後，這裡會顯示牠的等級與 EXP 進度條！Adopt your first ocean pet to track its Level & EXP!</div>
                         </div>
                     </div>
 
@@ -286,9 +286,9 @@
                     <!-- 分頁 2: 海洋生物食物區 -->
                     <div id="foodShopSection" class="hidden space-y-3">
                         <div id="foodInventoryBar" class="bg-amber-50/90 border border-amber-200 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-black text-amber-900">🎒 我的飼料背包（點選投餵，魚兒會全部游過來搶吃並升 EXP！）：</span>
+                            <span class="text-xs font-black text-amber-900">🎒 我的飼料背包 My Food Bag（點選投餵 Tap to feed & gain EXP）：</span>
                             <div id="foodBagItems" class="flex flex-wrap gap-1.5">
-                                <span class="text-xs font-bold text-slate-400">選購食物中，快在下方挑選吧！</span>
+                                <span class="text-xs font-bold text-slate-400">背包空空的，快在下方選購美食吧！Bag is empty—buy snacks below!</span>
                             </div>
                         </div>
                         <div id="foodShopGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -297,7 +297,8 @@
                     <!-- 分頁 3: 山洞與珊瑚裝飾區 -->
                     <div id="decorShopSection" class="hidden space-y-2">
                         <p class="text-xs font-bold text-purple-800 bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-200">
-                            ✨ 購買「神秘岩石山洞 🪨」或「海底夢幻城堡 🏰」後，直接點擊水族箱裡的山洞/城堡，魚兒就會游進去躲起來喔！
+                            ✨ 購買「神秘岩石山洞 🪨」或「海底夢幻城堡 🏰」後，輕點水族箱裡的山洞/城堡，魚兒就會游進去躲貓貓！<br>
+                            <span class="text-[11px] text-purple-700">Buy the Rock Cave 🪨 or Sea Castle 🏰, then tap it inside the tank to play Hide & Seek with your pets!</span>
                         </p>
                         <div id="decorShopGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
                     </div>
@@ -1058,19 +1059,19 @@
         ];
 
         const OCEAN_FOODS = [
-            { id: 'seaweed', name: '香脆海藻片 Seaweed', emoji: '🌿', cost: 5, happy: 10, exp: 30, desc: '健康海藻小零食' },
-            { id: 'shrimp', name: '鮮甜小蝦米 Shrimp', emoji: '🦐', cost: 10, happy: 22, exp: 65, desc: '海豚和海龜最愛' },
-            { id: 'shellcake', name: '貝殼小餅乾 Shell Cake', emoji: '🐚', cost: 15, happy: 35, exp: 110, desc: '香噴噴海底點心' },
-            { id: 'coralfeast', name: '彩虹珊瑚大餐 Coral Feast', emoji: '🍱', cost: 25, happy: 65, exp: 200, desc: '超級豪華升級餐' }
+            { id: 'seaweed', name: '香脆海藻片 Seaweed', emoji: '🌿', cost: 5, happy: 10, exp: 30, desc: '健康海藻小零食 · Healthy snack' },
+            { id: 'shrimp', name: '鮮甜小蝦米 Shrimp', emoji: '🦐', cost: 10, happy: 22, exp: 65, desc: '海豚和海龜最愛 · Dolphin favourite' },
+            { id: 'shellcake', name: '貝殼小餅乾 Shell Cake', emoji: '🐚', cost: 15, happy: 35, exp: 110, desc: '香噴噴海底點心 · Yummy biscuit' },
+            { id: 'coralfeast', name: '彩虹珊瑚大餐 Coral Feast', emoji: '🍱', cost: 25, happy: 65, exp: 200, desc: '超級豪華升級餐 · Super feast' }
         ];
 
         const OCEAN_DECORS = [
-            { id: 'seaweed_forest', name: '搖曳海藻叢 Seaweed', emoji: '🌿', cost: 15, x: 10, hideable: false, desc: '隨水波擺動的綠色水草' },
-            { id: 'rainbow_coral', name: '彩虹珊瑚礁 Coral', emoji: '🪸', cost: 25, x: 30, hideable: false, desc: '七彩繽紛的漂亮珊瑚' },
-            { id: 'rock_cave', name: '神秘岩石山洞 Rock Cave', emoji: '🪨', cost: 35, x: 52, hideable: true, desc: '點擊山洞，動物會游進去躲貓貓！' },
-            { id: 'pearl_shell', name: '珍珠大貝殼 Pearl Shell', emoji: '🦪', cost: 45, x: 70, hideable: false, desc: '閃閃發光的深海珍珠貝' },
-            { id: 'treasure_chest', name: '沉船寶藏箱 Treasure', emoji: '🧰', cost: 60, x: 84, hideable: false, desc: '裝滿金幣的神秘寶箱' },
-            { id: 'sea_castle', name: '海底夢幻城堡 Sea Castle', emoji: '🏰', cost: 85, x: 20, hideable: true, desc: '點擊城堡，動物也能躲進去玩！' }
+            { id: 'seaweed_forest', name: '搖曳海藻叢 Seaweed', emoji: '🌿', cost: 15, x: 10, hideable: false, desc: '隨水波擺動的水草 · Swaying seaweed' },
+            { id: 'rainbow_coral', name: '彩虹珊瑚礁 Coral', emoji: '🪸', cost: 25, x: 30, hideable: false, desc: '七彩繽紛的珊瑚 · Colourful coral' },
+            { id: 'rock_cave', name: '神秘岩石山洞 Rock Cave', emoji: '🪨', cost: 35, x: 52, hideable: true, desc: '輕點山洞玩躲貓貓 · Tap to hide pets!' },
+            { id: 'pearl_shell', name: '珍珠大貝殼 Pearl Shell', emoji: '🦪', cost: 45, x: 70, hideable: false, desc: '閃閃發光的珍珠貝 · Shiny pearl shell' },
+            { id: 'treasure_chest', name: '沉船寶藏箱 Treasure', emoji: '🧰', cost: 60, x: 84, hideable: false, desc: '裝滿金幣的寶箱 · Sunken treasure' },
+            { id: 'sea_castle', name: '海底夢幻城堡 Sea Castle', emoji: '🏰', cost: 85, x: 20, hideable: true, desc: '輕點城堡躲進去玩 · Tap to hide pets!' }
         ];
 
         const PET_TITLES = ["寶寶 Baby", "少年 Junior", "勇者 Hero", "王者 King 👑", "傳說海神 Legend 🌟"];
@@ -1102,6 +1103,7 @@
             activeFood: null,
             hidingTarget: null,
             dragState: null,
+            justInteractedDecorUntil: 0,
             rafId: null
         };
 
@@ -1362,10 +1364,10 @@
             const btn = document.getElementById('toggleAquariumBtn');
             if (state.aquariumCollapsed) {
                 body.classList.add('hidden');
-                btn.textContent = "🔽 展開水族館";
+                btn.textContent = "🔽 展開水族館 Show Tank";
             } else {
                 body.classList.remove('hidden');
-                btn.textContent = "🔼 收起水族館";
+                btn.textContent = "🔼 收起水族館 Hide Tank";
             }
         }
 
@@ -1494,29 +1496,31 @@
                         ent.x += (dx / dist) * 0.65;
                         ent.y += (dy / dist) * 0.55;
                         if (Math.abs(dx) > 0.3) ent.dir = dx > 0 ? 1 : -1;
-                        statusBubble = '😋 衝啊！';
+                        statusBubble = '😋 衝啊 Yummy!';
                     } else {
                         ent.eatingUntil = now + 800;
-                        statusBubble = '❤️ 好好吃！';
+                        statusBubble = '❤️ 好好吃 So Good!';
                         extraScale = 1.15 + Math.sin(now / 80) * 0.08;
                     }
                 } else if (aquariumSim.hidingTarget) {
-                    const caveX = aquariumSim.hidingTarget.x + ((idx % 3) - 1) * 2.2;
-                    const caveY = aquariumSim.hidingTarget.y;
+                    const caveX = aquariumSim.hidingTarget.x + ((idx % 3) - 1) * 1.8;
+                    const caveY = aquariumSim.hidingTarget.y + 2.5;
                     const dx = caveX - ent.x;
                     const dy = caveY - ent.y;
                     const dist = Math.hypot(dx, dy);
 
-                    if (dist > 2.8) {
-                        ent.x += (dx / dist) * 0.55;
-                        ent.y += (dy / dist) * 0.45;
+                    if (dist > 2.2) {
+                        ent.x += (dx / dist) * 0.75;
+                        ent.y += (dy / dist) * 0.65;
                         if (Math.abs(dx) > 0.3) ent.dir = dx > 0 ? 1 : -1;
-                        statusBubble = '💨 躲進山洞！';
+                        statusBubble = '💨 躲進山洞 Hiding!';
                     } else {
+                        ent.x = caveX;
+                        ent.y = caveY;
                         ent.inCave = true;
-                        extraScale = 0.55;
-                        opacity = 0.45;
-                        statusBubble = '🙈 躲貓貓...';
+                        extraScale = 0.48;
+                        opacity = 0.38;
+                        statusBubble = '🙈 躲貓貓 Hide & Seek!';
                     }
                 } else {
                     ent.inCave = false;
@@ -1545,7 +1549,7 @@
                 el.style.left = `${ent.x}%`;
                 el.style.top = `${ent.y}%`;
                 el.style.opacity = opacity;
-                el.style.zIndex = ent.inCave ? '12' : '22';
+                el.style.zIndex = ent.inCave ? '13' : '22';
 
                 const emojiWrap = el.querySelector('.pet-emoji-flip');
                 if (emojiWrap) {
@@ -1568,7 +1572,7 @@
         function enterCaveHideAndSeek(decorId, event) {
             if (event) event.stopPropagation();
             if (!state.student || !state.student.pets || state.student.pets.length === 0) {
-                showFeedingToast("⚠️ 水族館裡還沒有海洋寵物喔！先領養一隻再點擊山洞吧！");
+                showFeedingToast("⚠️ 水族館裡還沒有海洋寵物喔！先領養一隻再點擊山洞吧！Adopt a pet first!");
                 return;
             }
             const decor = OCEAN_DECORS.find(d => d.id === decorId);
@@ -1588,20 +1592,20 @@
                 decorId: decor.id,
                 x: pos.x,
                 y: pos.y,
-                until: Date.now() + 9000
+                until: Date.now() + 10000
             };
 
             const callBtn = document.getElementById('callOutCaveBtn');
             if (callBtn) callBtn.classList.remove('hidden');
 
-            showFeedingToast(`🪨 噗通！所有海洋寵物都游進「${decor.emoji} ${decor.name}」躲貓貓啦！（再點一次山洞可叫牠們出來）`);
+            showFeedingToast(`🪨 噗通！寵物們游進「${decor.emoji} ${decor.name}」躲貓貓啦！Pets swam inside to play Hide & Seek!`);
         }
 
         function releasePetsFromCave() {
             aquariumSim.hidingTarget = null;
             const callBtn = document.getElementById('callOutCaveBtn');
             if (callBtn) callBtn.classList.add('hidden');
-            showFeedingToast("🐬 海洋寵物們探出頭游出來繼續玩耍啦！");
+            showFeedingToast("🐬 海洋寵物們探出頭游出來繼續玩耍啦！Pets peeked out to swim again!");
         }
 
         function getDecorPos(decor) {
@@ -1684,6 +1688,7 @@
             if (!aquariumSim.dragState) return;
             const finished = aquariumSim.dragState;
             aquariumSim.dragState = null;
+            aquariumSim.justInteractedDecorUntil = Date.now() + 250;
 
             if (finished.type === 'decor') {
                 if (finished.moved) {
@@ -1703,6 +1708,7 @@
         window.addEventListener('touchend', handleGlobalAquariumEnd);
 
         function handleAquariumClick(event) {
+            if (Date.now() < aquariumSim.justInteractedDecorUntil) return;
             if (!state.student || !state.student.pets || state.student.pets.length === 0) return;
             const scene = document.getElementById('aquariumScene');
             if (!scene) return;
@@ -1731,8 +1737,8 @@
             const bag = state.student.foodBag || {};
             const happy = state.student.happiness || 0;
 
-            document.getElementById('petCountBadge').textContent = `已擁有 ${owned.length} / ${OCEAN_PETS.length} 隻`;
-            document.getElementById('happinessBadge').textContent = `❤️ 開心度 ${happy}`;
+            document.getElementById('petCountBadge').textContent = `已擁有 Owned ${owned.length} / ${OCEAN_PETS.length}`;
+            document.getElementById('happinessBadge').textContent = `❤️ 開心度 Happiness ${happy}`;
 
             syncAquariumEntities();
 
@@ -1747,13 +1753,13 @@
                             <div id="decorItem_${d.id}"
                                 onmousedown="startAquariumDrag('decor', '${d.id}', event)"
                                 ontouchstart="startAquariumDrag('decor', '${d.id}', event)"
-                                title="按住可拖曳移動，輕點可讓動物游進去躲貓貓！"
-                                style="left:${pos.x}%; top:${pos.y}%; transform:translate(-50%, -50%); touch-action:none;"
+                                title="按住拖曳移動位置，輕點讓動物游進去躲貓貓！Drag to move · Tap to Hide & Seek!"
+                                style="left:${pos.x}%; top:${pos.y}%; transform:translate(-50%, -50%); touch-action:none; z-index:16;"
                                 class="pointer-events-auto absolute flex flex-col items-center group cursor-grab active:cursor-grabbing select-none">
-                                <span class="text-[10px] font-black bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-full shadow-md mb-1 group-hover:scale-110 transition whitespace-nowrap">✋拖曳 / 👆點我躲貓貓</span>
+                                <span class="text-[10px] font-black bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-full shadow-md mb-1 group-hover:scale-110 transition whitespace-nowrap">✋Drag / 👆Hide & Seek</span>
                                 <div class="relative flex items-center justify-center">
                                     <span class="text-7xl sm:text-8xl drop-shadow-xl group-hover:scale-105 transition leading-none">${d.emoji}</span>
-                                    <div class="absolute bottom-1 w-12 h-8 sm:w-14 sm:h-10 bg-slate-950/75 rounded-t-full border-2 border-amber-300/60 pointer-events-none"></div>
+                                    <div class="absolute bottom-1 w-14 h-9 sm:w-16 sm:h-11 bg-slate-950/85 rounded-t-full border-2 border-amber-300/70 pointer-events-none"></div>
                                 </div>
                             </div>
                         `;
@@ -1762,10 +1768,10 @@
                         <div id="decorItem_${d.id}"
                             onmousedown="startAquariumDrag('decor', '${d.id}', event)"
                             ontouchstart="startAquariumDrag('decor', '${d.id}', event)"
-                            title="按住可自由拖曳移動位置！"
-                            style="left:${pos.x}%; top:${pos.y}%; transform:translate(-50%, -50%); touch-action:none;"
+                            title="按住自由拖曳移動位置！Drag to move!"
+                            style="left:${pos.x}%; top:${pos.y}%; transform:translate(-50%, -50%); touch-action:none; z-index:14;"
                             class="pointer-events-auto absolute flex flex-col items-center group cursor-grab active:cursor-grabbing select-none">
-                            <span class="opacity-0 group-hover:opacity-100 transition text-[9px] font-black bg-white/90 text-sky-900 px-1.5 py-0.5 rounded-full shadow mb-0.5 whitespace-nowrap">✋ 拖曳移動</span>
+                            <span class="opacity-0 group-hover:opacity-100 transition text-[9px] font-black bg-white/90 text-sky-900 px-1.5 py-0.5 rounded-full shadow mb-0.5 whitespace-nowrap">✋ 拖曳 Drag</span>
                             <span class="text-4xl sm:text-5xl drop-shadow group-hover:scale-110 transition">${d.emoji}</span>
                         </div>
                     `;
@@ -1778,7 +1784,8 @@
                     petsLayer.innerHTML = `
                         <div class="absolute inset-0 flex items-center justify-center p-4">
                             <div class="bg-white/90 backdrop-blur-xs px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black text-sky-900 shadow-md text-center">
-                                🌊 水族館正在籌備中！默書賺金幣領養第一位海洋小夥伴吧！
+                                🌊 水族館正在籌備中！默書賺金幣領養第一位海洋小夥伴吧！<br>
+                                <span class="text-xs text-sky-700">Earn coins from dictation to adopt your first ocean friend!</span>
                             </div>
                         </div>
                     `;
@@ -1806,7 +1813,7 @@
             const expGrid = document.getElementById('petExpGrid');
             if (expGrid) {
                 if (owned.length === 0) {
-                    expGrid.innerHTML = `<div class="col-span-full text-center text-xs font-bold text-slate-400 py-2">領養第一隻海洋寵物後，這裡會顯示牠的等級與 EXP 進度條！</div>`;
+                    expGrid.innerHTML = `<div class="col-span-full text-center text-xs font-bold text-slate-400 py-2">領養第一隻海洋寵物後，這裡會顯示牠的等級與 EXP 進度條！Adopt your first ocean pet to track its Level & EXP!</div>`;
                 } else {
                     expGrid.innerHTML = owned.map(pid => {
                         const p = OCEAN_PETS.find(x => x.id === pid);
@@ -1845,7 +1852,7 @@
                         <div class="text-3xl mb-1">${p.emoji}</div>
                         <div class="text-xs font-black text-slate-800">${p.name}</div>
                         ${hasPet
-                            ? `<span class="mt-1.5 text-[11px] font-black text-emerald-600">已領養 ✓</span>`
+                            ? `<span class="mt-1.5 text-[11px] font-black text-emerald-600">已領養 Adopted ✓</span>`
                             : `<button onclick="buyPet('${p.id}')" ${canAfford ? '' : 'disabled'} class="mt-1.5 w-full py-1 rounded-xl text-xs font-black ${canAfford ? 'btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">🪙 ${p.cost}</button>`
                         }
                     </div>
@@ -1855,14 +1862,14 @@
             const bagWrap = document.getElementById('foodBagItems');
             const bagKeys = Object.keys(bag).filter(k => bag[k] > 0);
             if (bagKeys.length === 0) {
-                bagWrap.innerHTML = `<span class="text-xs font-bold text-slate-400">選購食物中，快在下方挑選吧！</span>`;
+                bagWrap.innerHTML = `<span class="text-xs font-bold text-slate-400">背包空空的，快在下方選購美食吧！Bag is empty—buy snacks below!</span>`;
             } else {
                 bagWrap.innerHTML = bagKeys.map(fid => {
                     const f = OCEAN_FOODS.find(x => x.id === fid);
                     if (!f) return '';
                     return `
                         <button onclick="feedPets('${fid}')" class="btn-3d bg-white hover:bg-pink-50 border-2 border-amber-300 px-2.5 py-1 rounded-xl text-xs font-black text-amber-950 flex items-center gap-1">
-                            <span>${f.emoji}</span><span>${f.name} ×${bag[fid]}</span><span class="text-pink-600">(投餵 +${f.exp}EXP)</span>
+                            <span>${f.emoji}</span><span>${f.name} ×${bag[fid]}</span><span class="text-pink-600">(投餵 Feed +${f.exp}EXP)</span>
                         </button>
                     `;
                 }).join('');
@@ -1877,7 +1884,7 @@
                         <div class="text-xs font-black text-slate-800">${f.name}</div>
                         <div class="text-[10px] font-bold text-slate-500">${f.desc} (+${f.happy}❤️ / +${f.exp}EXP)</div>
                         <button onclick="buyFood('${f.id}')" ${canAfford ? '' : 'disabled'} class="mt-1.5 w-full py-1 rounded-xl text-xs font-black ${canAfford ? 'btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
-                            購買 🪙 ${f.cost}
+                            購買 Buy 🪙 ${f.cost}
                         </button>
                     </div>
                 `;
@@ -1894,8 +1901,8 @@
                             <div class="text-xs font-black text-slate-800">${d.name}</div>
                             <div class="text-[10px] font-bold text-slate-500">${d.desc}</div>
                             ${hasDecor
-                                ? `<span class="mt-1.5 text-[11px] font-black text-purple-700">${d.hideable ? '已佈置（可點擊躲藏）✓' : '已佈置 ✓'}</span>`
-                                : `<button onclick="buyDecor('${d.id}')" ${canAfford ? '' : 'disabled'} class="mt-1.5 w-full py-1 rounded-xl text-xs font-black ${canAfford ? 'btn-3d bg-purple-600 hover:bg-purple-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">購買 🪙 ${d.cost}</button>`
+                                ? `<span class="mt-1.5 text-[11px] font-black text-purple-700">${d.hideable ? '已佈置 Placed (可躲藏) ✓' : '已佈置 Placed ✓'}</span>`
+                                : `<button onclick="buyDecor('${d.id}')" ${canAfford ? '' : 'disabled'} class="mt-1.5 w-full py-1 rounded-xl text-xs font-black ${canAfford ? 'btn-3d bg-purple-600 hover:bg-purple-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">購買 Buy 🪙 ${d.cost}</button>`
                             }
                         </div>
                     `;
