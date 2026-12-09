@@ -408,7 +408,7 @@
                         <div id="mouthVideoFallback" class="hidden p-3 text-center flex flex-col items-center justify-center gap-1.5">
                             <div id="animatedMouthEmoji" class="text-5xl animate-pulse">👄</div>
                             <div id="mouthTipText" class="text-xs font-black text-amber-200 leading-snug"></div>
-                            <div class="text-[10px] font-bold text-slate-400">（Preview 環境請按下方「匯入本機資料夾」載入 .mp4；上傳 GitHub 後會自動播放）</div>
+                            <div class="text-[10px] font-bold text-slate-400">（上傳 GitHub 後會自動播放嘴型示範影片）</div>
                         </div>
                     </div>
                     <div class="flex-1 text-center sm:text-left space-y-1.5">
@@ -454,7 +454,7 @@
                     <span class="text-2xl sm:text-3xl">🏆</span>
                     <div>
                         <h3 class="text-base sm:text-xl font-black">P.2 全級默書龍虎榜 · Grade 2 Leaderboard</h3>
-                        <p class="text-[11px] font-bold text-indigo-100">按總積分 ⭐ 排名（包含雲端全級紀錄與本機紀錄）</p>
+                        <p class="text-[11px] font-bold text-indigo-100">按總積分 ⭐ 排名（僅顯示 2A–2E 同學）</p>
                     </div>
                 </div>
                 <button onclick="closeLeaderboardModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 text-white font-black text-lg flex items-center justify-center">✕</button>
@@ -462,7 +462,7 @@
 
             <div class="bg-indigo-50 px-4 py-2.5 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap gap-1.5">
-                    <button onclick="renderLeaderboard('ALL')" id="lbFilter_ALL" class="px-3 py-1 rounded-xl font-black text-xs bg-indigo-600 text-white">全級 ALL</button>
+                    <button onclick="renderLeaderboard('ALL')" id="lbFilter_ALL" class="px-3 py-1 rounded-xl font-black text-xs bg-indigo-600 text-white">P.2 全級</button>
                     <button onclick="renderLeaderboard('2A')" id="lbFilter_2A" class="px-3 py-1 rounded-xl font-black text-xs bg-white text-indigo-800 border border-indigo-200">2A</button>
                     <button onclick="renderLeaderboard('2B')" id="lbFilter_2B" class="px-3 py-1 rounded-xl font-black text-xs bg-white text-indigo-800 border border-indigo-200">2B</button>
                     <button onclick="renderLeaderboard('2C')" id="lbFilter_2C" class="px-3 py-1 rounded-xl font-black text-xs bg-white text-indigo-800 border border-indigo-200">2C</button>
@@ -483,8 +483,8 @@
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl sm:text-3xl">👩‍🏫</span>
                     <div>
-                        <h3 class="text-base sm:text-xl font-black">老師管理後台 · Teacher Dashboard & Cloud Sync</h3>
-                        <p class="text-[11px] font-bold text-emerald-100">檢視全班作答統計、難點分析、匯出 CSV 與 Google 試算表同步</p>
+                        <h3 class="text-base sm:text-xl font-black">老師管理後台 · P.2 Teacher Dashboard & Cloud Sync</h3>
+                        <p class="text-[11px] font-bold text-emerald-100">檢視 P.2 各班作答統計、匯出 CSV 與 Google 試算表同步</p>
                     </div>
                 </div>
                 <button onclick="closeTeacherDashboard()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 text-white font-black text-lg flex items-center justify-center">✕</button>
@@ -502,10 +502,9 @@
 
             <!-- 老師後台主內容 -->
             <div id="teacherPanelContent" class="hidden p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 bg-slate-50">
-                <!-- 數據概覽卡 -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-white p-3.5 rounded-2xl border-2 border-emerald-200 text-center">
-                        <div class="text-xs font-bold text-slate-500">參與學生人數</div>
+                        <div class="text-xs font-bold text-slate-500">P.2 參與學生人數</div>
                         <div id="tdTotalStudents" class="text-2xl font-black text-emerald-700 mt-0.5">0</div>
                     </div>
                     <div class="bg-white p-3.5 rounded-2xl border-2 border-sky-200 text-center">
@@ -522,12 +521,11 @@
                     </div>
                 </div>
 
-                <!-- 篩選與匯出工具列 -->
                 <div class="bg-white p-3.5 rounded-2xl border-2 border-slate-200 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-black text-slate-700">班別篩選：</span>
                         <select id="tdClassFilter" onchange="renderTeacherTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 font-bold text-xs">
-                            <option value="ALL">全部班別 (ALL)</option>
+                            <option value="ALL">全部 P.2 班別 (2A–2E)</option>
                             <option value="2A">2A</option>
                             <option value="2B">2B</option>
                             <option value="2C">2C</option>
@@ -537,11 +535,10 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="fetchCloudLeaderboard(true)" class="bg-sky-500 hover:bg-sky-600 text-white font-black text-xs px-3.5 py-2 rounded-xl">🔄 同步雲端資料</button>
-                        <button onclick="exportTeacherCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3.5 py-2 rounded-xl">📥 匯出 Excel / CSV 成績表</button>
+                        <button onclick="exportTeacherCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3.5 py-2 rounded-xl">📥 匯出 P.2 Excel / CSV 成績表</button>
                     </div>
                 </div>
 
-                <!-- 成績明細表格 -->
                 <div class="bg-white rounded-2xl border-2 border-slate-200 overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
@@ -559,7 +556,6 @@
                     </table>
                 </div>
 
-                <!-- Google Sheets 雲端連線設定 -->
                 <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-black text-emerald-950">☁️ Google Sheets 雲端自動匯總網址（已內建綁定 ✓）</span>
@@ -576,7 +572,7 @@
     </div>
 
     <script>
-        // ================= 1. 默書題庫資料 (含每題專屬中英對照圖像記憶圖解) =================
+        // ================= 1. P.2 二年級默書題庫資料 =================
         const DICTATION_DATA = {
             4: {
                 title: "Dictation 4 · Feelings (感受)",
@@ -1111,17 +1107,11 @@
 
         // ================= 4. 登入、本地儲存與 HUD 更新 =================
         function safeGetStorage(key) {
-            try {
-                return localStorage.getItem(key);
-            } catch (e) {
-                return null;
-            }
+            try { return localStorage.getItem(key); } catch (e) { return null; }
         }
 
         function safeSetStorage(key, val) {
-            try {
-                localStorage.setItem(key, val);
-            } catch (e) {}
+            try { localStorage.setItem(key, val); } catch (e) {}
         }
 
         function handleLogin() {
@@ -1139,11 +1129,7 @@
             const saved = safeGetStorage(storageKey);
 
             if (saved) {
-                try {
-                    state.student = JSON.parse(saved);
-                } catch (e) {
-                    state.student = null;
-                }
+                try { state.student = JSON.parse(saved); } catch (e) { state.student = null; }
             }
 
             if (state.student) {
@@ -1180,7 +1166,6 @@
             renderAquarium();
             startAquariumLoop();
 
-            // 自動向 Google Sheets 雲端查詢並還原 Amy 的積分、金幣與海洋寵物
             if (state.gasUrl) {
                 const cacheBustUrl = `${state.gasUrl}${state.gasUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
                 fetch(cacheBustUrl)
@@ -2294,19 +2279,8 @@
             );
 
             const preferredFemaleKeywords = [
-                'google uk english female',
-                'libby',
-                'sonia',
-                'maisie',
-                'serena',
-                'kate',
-                'stephanie',
-                'hazel',
-                'susan',
-                'fiona',
-                'martha',
-                'female',
-                'natural'
+                'google uk english female', 'libby', 'sonia', 'maisie', 'serena',
+                'kate', 'stephanie', 'hazel', 'susan', 'fiona', 'martha', 'female', 'natural'
             ];
 
             for (const kw of preferredFemaleKeywords) {
@@ -2348,7 +2322,6 @@
             const badge = document.getElementById('activeVoiceBadge');
             const ukFemaleVoice = getBestBritishFemaleVoice();
 
-            // 若瀏覽器內建高品質英式女聲（如 Edge Libby/Sonia 或 Chrome Google UK Female），直接零延遲播放最穩定
             if (ukFemaleVoice) {
                 if (badge) {
                     badge.textContent = `👩‍🏫 英式 AI 女真人發聲 · ${ukFemaleVoice.name.replace(/Microsoft |Google |Online \(Natural\) - /g, '').split(' ')[0]}`;
@@ -2357,7 +2330,6 @@
                 return;
             }
 
-            // 否則嘗試無 Referrer 雲端英式女聲，失敗時立即切換本機 en-GB 語音
             let fallbackTriggered = false;
             const triggerLocalFallback = () => {
                 if (fallbackTriggered) return;
@@ -2522,7 +2494,11 @@
             }
         }
 
-        // ================= 10. 全級排名龍虎榜 =================
+        // ================= 10. P.2 全級排名龍虎榜（僅顯示 2A–2E） =================
+        function isP2Class(cls) {
+            return /^2[A-E]$/i.test(String(cls || '').trim());
+        }
+
         function pickField(obj, keys) {
             if (!obj) return '';
             for (const k of keys) {
@@ -2546,7 +2522,7 @@
                 if (k && k.startsWith('p2_ocean_student_')) {
                     try {
                         const s = JSON.parse(localStorage.getItem(k));
-                        if (s && s.name && /^2[A-E]$/i.test(String(s.class || '').trim())) {
+                        if (s && s.name && isP2Class(s.class)) {
                             const cls = String(s.class).trim().toUpperCase();
                             const uid = `${cls}_${s.name.trim().toLowerCase()}`;
                             map[uid] = {
@@ -2563,7 +2539,7 @@
             (state.cloudRecords || []).forEach(r => {
                 const rawName = String(pickField(r, ['name', 'studentName', 'student', '姓名', '學生姓名'])).trim();
                 const rawCls = String(pickField(r, ['class', 'className', '班別'])).trim().toUpperCase();
-                if (!rawName || !/^2[A-E]$/.test(rawCls)) return;
+                if (!rawName || !isP2Class(rawCls)) return;
 
                 const uid = `${rawCls}_${rawName.toLowerCase()}`;
                 const sc = Number(pickField(r, ['score', 'totalScore', '積分', '總積分'])) || 0;
@@ -2667,7 +2643,7 @@
                 .catch(() => {});
         }
 
-        // ================= 11. 老師後台 =================
+        // ================= 11. 老師後台（僅顯示 P.2 紀錄） =================
         function openTeacherDashboard() {
             document.getElementById('teacherModal').classList.remove('hidden');
             document.getElementById('gasUrlInput').value = state.gasUrl || '';
@@ -2692,17 +2668,19 @@
 
         function getCombinedMissionLogs() {
             const localLogs = JSON.parse(localStorage.getItem('p2_dict_mission_logs') || '[]');
-            const cloudLogs = (state.cloudRecords || []).map(r => ({
-                class: r.class || '',
-                name: r.name || '',
-                dictation: r.dictation || '',
-                part: r.part || '',
-                mode: r.mode || '',
-                correct: r.correct || '',
-                coins: r.coins || 0,
-                score: r.score || 0,
-                timestamp: r.timestamp || '雲端紀錄'
-            }));
+            const cloudLogs = (state.cloudRecords || [])
+                .filter(r => isP2Class(pickField(r, ['class', 'className', '班別'])))
+                .map(r => ({
+                    class: String(pickField(r, ['class', 'className', '班別'])).toUpperCase(),
+                    name: pickField(r, ['name', 'studentName', 'student', '姓名', '學生姓名']),
+                    dictation: pickField(r, ['dictation', '默書卷']),
+                    part: pickField(r, ['part', '任務部分']),
+                    mode: pickField(r, ['mode', '挑戰模式']),
+                    correct: pickField(r, ['correct', '答對題數']),
+                    coins: pickField(r, ['coins', '金幣']) || 0,
+                    score: pickField(r, ['score', '積分', '總積分']) || 0,
+                    timestamp: pickField(r, ['timestamp', '提交時間']) || '雲端紀錄'
+                }));
             return [...cloudLogs, ...localLogs];
         }
 
@@ -2726,7 +2704,7 @@
 
             const tbody = document.getElementById('teacherTableBody');
             if (logs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">正在等待學生提交作答紀錄中...</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">正在等待 P.2 學生提交作答紀錄中...</td></tr>`;
                 return;
             }
 
@@ -2851,7 +2829,6 @@
                 imgEl.classList.add('hidden');
                 videoEl.classList.remove('hidden');
                 
-                // 建立多個候選路徑（相容 GitHub 子資料夾、同層資料夾與 videos 資料夾）
                 const candidates = [
                     `${encodeURIComponent('26-27 P.2 dictation')}/${encodeURIComponent(vInfo.filename)}`,
                     `./${encodeURIComponent(vInfo.filename)}`,
@@ -2925,8 +2902,6 @@
             if (files.length === 0) return;
 
             const allPhonemes = [...PHONICS_VOWELS, ...PHONICS_CONSONANTS];
-            let matchedCount = 0;
-
             files.forEach(file => {
                 const baseName = file.name.replace(/\.[^/.]+$/, '').toLowerCase().trim();
                 const isImg = file.type.startsWith('image/');
@@ -2945,7 +2920,6 @@
                             isImage: isImg,
                             isRelative: false
                         };
-                        matchedCount++;
                     }
                 });
             });
@@ -2991,7 +2965,6 @@
 
         function initDefaultRelativeVideos() {
             const allPhonemes = [...PHONICS_VOWELS, ...PHONICS_CONSONANTS];
-            // 自動對應你上傳到 GitHub 的「26-27 P.2 dictation」資料夾路徑
             const folderPrefix = encodeURIComponent('26-27 P.2 dictation');
             allPhonemes.forEach(p => {
                 if (p.defaultFile && !state.mouthVideos[p.id]) {
