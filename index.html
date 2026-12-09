@@ -184,22 +184,29 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                     <div>
                         <h2 class="text-base sm:text-lg font-black text-sky-950">🎯 選擇默書挑戰模式 Choose Challenge Mode</h2>
-                        <p id="modeDescText" class="text-xs font-bold text-slate-500">目前為「拼讀提示模式」：顯示圖像記憶卡、Sound Buttons 與拼讀拆解提示（1.0x 金幣）。</p>
+                        <p id="modeDescText" class="text-xs font-bold text-slate-500">目前為「全提示模式」：同時顯示圖像記憶卡、Sound Buttons 與拼讀拆解提示（1.0x 金幣）。</p>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button id="modeHintBtn" onclick="setHintMode(true)" class="btn-3d p-3.5 rounded-2xl border-3 border-sky-500 bg-sky-50 text-left flex items-center gap-3">
-                        <span class="text-3xl">🌱</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button id="modeHintBtn" onclick="setHintMode('full')" class="btn-3d p-3 rounded-2xl border-3 border-sky-500 bg-sky-50 text-left flex items-center gap-2.5">
+                        <span class="text-2xl sm:text-3xl">🌱</span>
                         <div>
-                            <div class="font-black text-sky-900 text-sm sm:text-base">拼讀提示模式 Phonics Hints ON</div>
-                            <div class="text-xs font-bold text-sky-600">顯示圖像記憶、音節拆解與 Sound Buttons（1.0x 獎勵）</div>
+                            <div class="font-black text-sky-900 text-xs sm:text-sm">全提示模式 Full Hints</div>
+                            <div class="text-[11px] font-bold text-sky-600">圖像記憶 ＋ Sound Dots（1.0x）</div>
                         </div>
                     </button>
-                    <button id="modeNoHintBtn" onclick="setHintMode(false)" class="btn-3d p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50/50 text-left flex items-center gap-3">
-                        <span class="text-3xl">🏆</span>
+                    <button id="modeNoDotsBtn" onclick="setHintMode('visual_only')" class="btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-teal-50/50 text-left flex items-center gap-2.5">
+                        <span class="text-2xl sm:text-3xl">🖼️</span>
                         <div>
-                            <div class="font-black text-amber-800 text-sm sm:text-base">無提示純聽默 No Hints (1.2x 獎勵!)</div>
-                            <div class="text-xs font-bold text-amber-600">隱藏文字拆解，純聽讀音默寫（金幣/積分 ×1.2）</div>
+                            <div class="font-black text-teal-900 text-xs sm:text-sm">純圖像模式 Visual Only</div>
+                            <div class="text-[11px] font-bold text-teal-600">只看圖像記憶，隱藏音點（1.0x）</div>
+                        </div>
+                    </button>
+                    <button id="modeNoHintBtn" onclick="setHintMode('none')" class="btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50/50 text-left flex items-center gap-2.5">
+                        <span class="text-2xl sm:text-3xl">🏆</span>
+                        <div>
+                            <div class="font-black text-amber-800 text-xs sm:text-sm">無提示純聽默 No Hints (1.2x!)</div>
+                            <div class="text-[11px] font-bold text-amber-600">純聽讀音默寫，金幣/積分 ×1.2</div>
                         </div>
                     </button>
                 </div>
@@ -1044,45 +1051,46 @@
         ];
 
         const OCEAN_PETS = [
-            { id: 'dolphin', name: '小海豚', emoji: '🐬', cost: 20 },
-            { id: 'turtle', name: '大海龜', emoji: '🐢', cost: 35 },
-            { id: 'clownfish', name: '小丑魚', emoji: '🐠', cost: 50 },
-            { id: 'octopus', name: '小章魚', emoji: '🐙', cost: 70 },
-            { id: 'penguin', name: '小企鵝', emoji: '🐧', cost: 90 },
-            { id: 'seal', name: '海豹寶寶', emoji: '🦭', cost: 120 },
-            { id: 'whale', name: '藍鯨王子', emoji: '🐳', cost: 160 },
-            { id: 'shark', name: '微笑鯊魚', emoji: '🦈', cost: 220 }
+            { id: 'dolphin', name: '小海豚 Dolphin', shortName: '小海豚 Dolphin', emoji: '🐬', cost: 20 },
+            { id: 'turtle', name: '大海龜 Turtle', shortName: '大海龜 Turtle', emoji: '🐢', cost: 35 },
+            { id: 'clownfish', name: '小丑魚 Clownfish', shortName: '小丑魚 Clownfish', emoji: '🐠', cost: 50 },
+            { id: 'octopus', name: '小章魚 Octopus', shortName: '小章魚 Octopus', emoji: '🐙', cost: 70 },
+            { id: 'penguin', name: '小企鵝 Penguin', shortName: '小企鵝 Penguin', emoji: '🐧', cost: 90 },
+            { id: 'seal', name: '海豹寶寶 Seal', shortName: '海豹寶寶 Seal', emoji: '🦭', cost: 120 },
+            { id: 'whale', name: '藍鯨王子 Whale', shortName: '藍鯨王子 Whale', emoji: '🐳', cost: 160 },
+            { id: 'shark', name: '微笑鯊魚 Shark', shortName: '微笑鯊魚 Shark', emoji: '🦈', cost: 220 }
         ];
 
         const OCEAN_FOODS = [
-            { id: 'seaweed', name: '香脆海藻片', emoji: '🌿', cost: 5, happy: 10, exp: 30, desc: '健康海藻小零食' },
-            { id: 'shrimp', name: '鮮甜小蝦米', emoji: '🦐', cost: 10, happy: 22, exp: 65, desc: '海豚和海龜最愛' },
-            { id: 'shellcake', name: '貝殼小餅乾', emoji: '🐚', cost: 15, happy: 35, exp: 110, desc: '香噴噴海底點心' },
-            { id: 'coralfeast', name: '彩虹珊瑚大餐', emoji: '🍱', cost: 25, happy: 65, exp: 200, desc: '超級豪華升級餐' }
+            { id: 'seaweed', name: '香脆海藻片 Seaweed', emoji: '🌿', cost: 5, happy: 10, exp: 30, desc: '健康海藻小零食' },
+            { id: 'shrimp', name: '鮮甜小蝦米 Shrimp', emoji: '🦐', cost: 10, happy: 22, exp: 65, desc: '海豚和海龜最愛' },
+            { id: 'shellcake', name: '貝殼小餅乾 Shell Cake', emoji: '🐚', cost: 15, happy: 35, exp: 110, desc: '香噴噴海底點心' },
+            { id: 'coralfeast', name: '彩虹珊瑚大餐 Coral Feast', emoji: '🍱', cost: 25, happy: 65, exp: 200, desc: '超級豪華升級餐' }
         ];
 
         const OCEAN_DECORS = [
-            { id: 'seaweed_forest', name: '搖曳海藻叢', emoji: '🌿', cost: 15, x: 10, hideable: false, desc: '隨水波擺動的綠色水草' },
-            { id: 'rainbow_coral', name: '彩虹珊瑚礁', emoji: '🪸', cost: 25, x: 30, hideable: false, desc: '七彩繽紛的漂亮珊瑚' },
-            { id: 'rock_cave', name: '神秘岩石山洞', emoji: '🪨', cost: 35, x: 52, hideable: true, desc: '點擊山洞，動物會游進去躲貓貓！' },
-            { id: 'pearl_shell', name: '珍珠大貝殼', emoji: '🦪', cost: 45, x: 70, hideable: false, desc: '閃閃發光的深海珍珠貝' },
-            { id: 'treasure_chest', name: '沉船寶藏箱', emoji: '🧰', cost: 60, x: 84, hideable: false, desc: '裝滿金幣的神秘寶箱' },
-            { id: 'sea_castle', name: '海底夢幻城堡', emoji: '🏰', cost: 85, x: 20, hideable: true, desc: '點擊城堡，動物也能躲進去玩！' }
+            { id: 'seaweed_forest', name: '搖曳海藻叢 Seaweed', emoji: '🌿', cost: 15, x: 10, hideable: false, desc: '隨水波擺動的綠色水草' },
+            { id: 'rainbow_coral', name: '彩虹珊瑚礁 Coral', emoji: '🪸', cost: 25, x: 30, hideable: false, desc: '七彩繽紛的漂亮珊瑚' },
+            { id: 'rock_cave', name: '神秘岩石山洞 Rock Cave', emoji: '🪨', cost: 35, x: 52, hideable: true, desc: '點擊山洞，動物會游進去躲貓貓！' },
+            { id: 'pearl_shell', name: '珍珠大貝殼 Pearl Shell', emoji: '🦪', cost: 45, x: 70, hideable: false, desc: '閃閃發光的深海珍珠貝' },
+            { id: 'treasure_chest', name: '沉船寶藏箱 Treasure', emoji: '🧰', cost: 60, x: 84, hideable: false, desc: '裝滿金幣的神秘寶箱' },
+            { id: 'sea_castle', name: '海底夢幻城堡 Sea Castle', emoji: '🏰', cost: 85, x: 20, hideable: true, desc: '點擊城堡，動物也能躲進去玩！' }
         ];
 
-        const PET_TITLES = ["寶寶", "少年", "勇者", "王者 👑", "傳說海神 🌟"];
+        const PET_TITLES = ["寶寶 Baby", "少年 Junior", "勇者 Hero", "王者 King 👑", "傳說海神 Legend 🌟"];
 
         // ================= 3. 遊戲全域狀態與 Google Sheets 同步 =================
         const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzrV3oaelJy9Vn_f4rspcffP8th7idn47Q_wG91H-K619PGASIEUOIupdbFcALl_67N/exec";
 
         const state = {
             student: null,
-            hintMode: true,
+            hintMode: 'full', // 'full' | 'visual_only' | 'none'
             tempHintUsed: false,
             currentDict: 4,
             currentPart: 'A',
             shopTab: 'pets',
             aquariumCollapsed: false,
+            lbFilter: 'ALL',
             qIndex: 0,
             partCorrectCount: 0,
             tilePool: [],
@@ -1171,12 +1179,84 @@
             initAquariumBubbles();
             renderAquarium();
             startAquariumLoop();
+
+            // 自動向 Google Sheets 雲端查詢並還原 Amy 的積分、金幣與海洋寵物
+            if (state.gasUrl) {
+                const cacheBustUrl = `${state.gasUrl}${state.gasUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
+                fetch(cacheBustUrl)
+                    .then(res => res.json())
+                    .then(data => {
+                        const rows = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : []);
+                        if (rows.length > 0 && state.student) {
+                            state.cloudRecords = rows;
+                            const matches = rows.filter(r =>
+                                String(pickField(r, ['class', 'className', '班別'])).trim().toUpperCase() === cls.toUpperCase() &&
+                                String(pickField(r, ['name', 'studentName', 'student', '姓名', '學生姓名'])).trim().toLowerCase() === rawName.toLowerCase()
+                            );
+                            if (matches.length > 0) {
+                                const maxCoins = Math.max(...matches.map(m => Number(pickField(m, ['coins', 'coin', '金幣'])) || 0));
+                                const maxScore = Math.max(...matches.map(m => Number(pickField(m, ['score', 'totalScore', '積分', '總積分'])) || 0));
+                                let cloudPets = [];
+                                let cloudDecors = [];
+                                matches.forEach(m => {
+                                    const rp = pickField(m, ['pets']);
+                                    if (rp) {
+                                        try {
+                                            const arr = typeof rp === 'string' ? JSON.parse(rp) : rp;
+                                            if (Array.isArray(arr)) cloudPets = [...new Set([...cloudPets, ...arr])];
+                                        } catch (e) {}
+                                    }
+                                    const rd = pickField(m, ['decors']);
+                                    if (rd) {
+                                        try {
+                                            const arr = typeof rd === 'string' ? JSON.parse(rd) : rd;
+                                            if (Array.isArray(arr)) cloudDecors = [...new Set([...cloudDecors, ...arr])];
+                                        } catch (e) {}
+                                    }
+                                });
+
+                                if (maxCoins > state.student.coins || maxScore > state.student.score || cloudPets.length > state.student.pets.length) {
+                                    state.student.coins = Math.max(state.student.coins, maxCoins);
+                                    state.student.score = Math.max(state.student.score, maxScore);
+                                    state.student.pets = [...new Set([...state.student.pets, ...cloudPets])];
+                                    state.student.decors = [...new Set([...state.student.decors, ...cloudDecors])];
+                                    if (state.student.pets.length === 0 && (state.student.score > 0 || state.student.coins >= 20)) {
+                                        state.student.pets.push('dolphin');
+                                        if (!state.student.petStats) state.student.petStats = {};
+                                        state.student.petStats['dolphin'] = { level: 1, exp: 0 };
+                                    }
+                                    saveStudent();
+                                    updateHud();
+                                    renderAquarium();
+                                    showFeedingToast(`☁️ 已從雲端為 ${cls} · ${rawName} 同步回 🪙 ${state.student.coins} 金幣、⭐ ${state.student.score} 積分與 ${state.student.pets.length} 隻寵物！`);
+                                }
+                            }
+                        }
+                    })
+                    .catch(() => {});
+            }
         }
 
         function saveStudent() {
             if (!state.student) return;
             const storageKey = `p2_ocean_student_${state.student.class}_${state.student.name.toLowerCase()}`;
             safeSetStorage(storageKey, JSON.stringify(state.student));
+        }
+
+        function syncAquariumCloudSnapshot(actionLabel = 'Aquarium Sync') {
+            if (!state.student || !state.gasUrl) return;
+            syncResultToGoogleSheets({
+                class: state.student.class,
+                name: state.student.name,
+                dictation: "P.2 水族館雲端存檔",
+                part: actionLabel,
+                mode: "即時雲端同步",
+                correct: `${(state.student.pets || []).length} 隻寵物`,
+                coins: state.student.coins,
+                score: state.student.score,
+                pets: JSON.stringify(state.student.pets || []),
+                decors: JSON.stringify(state.student.decors || [])
+            });
         }
 
         function logoutStudent() {
@@ -1200,20 +1280,26 @@
         }
 
         // ================= 5. 挑戰模式切換 =================
-        function setHintMode(isHintOn) {
-            state.hintMode = isHintOn;
-            const btnOn = document.getElementById('modeHintBtn');
-            const btnOff = document.getElementById('modeNoHintBtn');
+        function setHintMode(mode) {
+            state.hintMode = mode;
+            const btnFull = document.getElementById('modeHintBtn');
+            const btnNoDots = document.getElementById('modeNoDotsBtn');
+            const btnNone = document.getElementById('modeNoHintBtn');
             const desc = document.getElementById('modeDescText');
 
-            if (isHintOn) {
-                btnOn.className = "btn-3d p-3.5 rounded-2xl border-3 border-sky-500 bg-sky-50 text-left flex items-center gap-3";
-                btnOff.className = "btn-3d p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50/50 text-left flex items-center gap-3";
-                desc.textContent = "目前為「拼讀提示模式」：顯示圖像記憶卡、Sound Buttons 與拼讀拆解提示（1.0x 金幣）。";
+            btnFull.className = "btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50/50 text-left flex items-center gap-2.5";
+            btnNoDots.className = "btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-teal-50/50 text-left flex items-center gap-2.5";
+            btnNone.className = "btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50/50 text-left flex items-center gap-2.5";
+
+            if (mode === 'full') {
+                btnFull.className = "btn-3d p-3 rounded-2xl border-3 border-sky-500 bg-sky-50 text-left flex items-center gap-2.5";
+                desc.textContent = "目前為「全提示模式」：同時顯示圖像記憶卡、Sound Buttons 與拼讀拆解提示（1.0x 金幣）。";
+            } else if (mode === 'visual_only') {
+                btnNoDots.className = "btn-3d p-3 rounded-2xl border-3 border-teal-500 bg-teal-50 text-left flex items-center gap-2.5";
+                desc.textContent = "目前為「純圖像模式」：只顯示圖像記憶卡，隱藏 Sound Dots（1.0x 金幣）。";
             } else {
-                btnOff.className = "btn-3d p-3.5 rounded-2xl border-3 border-amber-500 bg-amber-50 text-left flex items-center gap-3";
-                btnOn.className = "btn-3d p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50/50 text-left flex items-center gap-3";
-                desc.textContent = "目前為「無提示純聽默模式」：隱藏拼讀拆解，純聽讀音默寫（答對享 1.2x 金幣與積分！）。";
+                btnNone.className = "btn-3d p-3 rounded-2xl border-3 border-amber-500 bg-amber-50 text-left flex items-center gap-2.5";
+                desc.textContent = "目前為「無提示純聽默模式」：隱藏所有圖像與拼讀提示，挑戰純聽默寫（答對享 1.2x 金幣與積分！）。";
             }
         }
 
@@ -1254,122 +1340,6 @@
                     </button>
                 `;
                 grid.appendChild(card);
-            });
-        }
-
-        function switchShopTab(tab) {
-            state.shopTab = tab;
-            const tabPets = document.getElementById('shopTabPets');
-            const tabFood = document.getElementById('shopTabFood');
-            const tabDecor = document.getElementById('shopTabDecor');
-            const petGrid = document.getElementById('petShopGrid');
-            const foodSec = document.getElementById('foodShopSection');
-            const decorSec = document.getElementById('decorShopSection');
-
-            tabPets.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-100 text-sky-900 hover:bg-sky-200 transition";
-            tabFood.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-100 text-amber-900 hover:bg-amber-200 transition";
-            tabDecor.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-100 text-purple-900 hover:bg-purple-200 transition";
-            petGrid.classList.add('hidden');
-            foodSec.classList.add('hidden');
-            decorSec.classList.add('hidden');
-
-            if (tab === 'pets') {
-                tabPets.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white shadow";
-                petGrid.classList.remove('hidden');
-            } else if (tab === 'food') {
-                tabFood.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-500 text-white shadow";
-                foodSec.classList.remove('hidden');
-            } else {
-                tabDecor.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white shadow";
-                decorSec.classList.remove('hidden');
-            }
-        }
-
-        function toggleAquariumCollapse() {
-            state.aquariumCollapsed = !state.aquariumCollapsed;
-            const body = document.getElementById('aquariumCollapsibleBody');
-            const btn = document.getElementById('toggleAquariumBtn');
-            if (state.aquariumCollapsed) {
-                body.classList.add('hidden');
-                btn.textContent = "🔽 展開水族館";
-            } else {
-                body.classList.remove('hidden');
-                btn.textContent = "🔼 收起水族館";
-            }
-        }
-
-        function initAquariumBubbles() {
-            const container = document.getElementById('aquariumBubbles');
-            if (!container || container.children.length > 0) return;
-            let html = '';
-            for (let i = 0; i < 16; i++) {
-                const left = 5 + (i * 6.1) % 90;
-                const size = 6 + (i % 4) * 4;
-                const dur = 4 + (i % 5) * 1.3;
-                const delay = (i * 0.7) % 5;
-                html += `<div class="water-bubble" style="left:${left}%; width:${size}px; height:${size}px; animation-duration:${dur}s; animation-delay:${delay}s;"></div>`;
-            }
-            container.innerHTML = html;
-        }
-
-        function getPetExpNeeded(level) {
-            return level * 100;
-        }
-
-        function getPetLevelInfo(petId) {
-            if (!state.student) return { level: 1, exp: 0, needed: 100, pct: 0, title: PET_TITLES[0] };
-            if (!state.student.petStats) state.student.petStats = {};
-            if (!state.student.petStats[petId]) {
-                state.student.petStats[petId] = { level: 1, exp: 0 };
-            }
-            const stat = state.student.petStats[petId];
-            const needed = getPetExpNeeded(stat.level);
-            const isMax = stat.level >= 5;
-            const pct = isMax ? 100 : Math.min(100, Math.round((stat.exp / needed) * 100));
-            const title = PET_TITLES[Math.min(stat.level - 1, PET_TITLES.length - 1)];
-            return { level: stat.level, exp: stat.exp, needed, pct, title, isMax };
-        }
-
-        function grantPetExp(amount) {
-            if (!state.student || !state.student.pets || state.student.pets.length === 0) return [];
-            const leveledUpNames = [];
-            state.student.pets.forEach(pid => {
-                if (!state.student.petStats) state.student.petStats = {};
-                if (!state.student.petStats[pid]) state.student.petStats[pid] = { level: 1, exp: 0 };
-                const stat = state.student.petStats[pid];
-                if (stat.level >= 5) return;
-                stat.exp += amount;
-                while (stat.level < 5 && stat.exp >= getPetExpNeeded(stat.level)) {
-                    stat.exp -= getPetExpNeeded(stat.level);
-                    stat.level++;
-                    const petMeta = OCEAN_PETS.find(p => p.id === pid);
-                    if (petMeta) {
-                        leveledUpNames.push(`${petMeta.emoji}${petMeta.name} 升至 Lv.${stat.level}！`);
-                    }
-                }
-            });
-            saveStudent();
-            return leveledUpNames;
-        }
-
-        function syncAquariumEntities() {
-            if (!state.student) return;
-            const owned = state.student.pets || [];
-            owned.forEach((pid, idx) => {
-                if (!aquariumSim.entities[pid]) {
-                    aquariumSim.entities[pid] = {
-                        x: 18 + ((idx * 17) % 64),
-                        y: 26 + ((idx * 19) % 44),
-                        vx: (idx % 2 === 0 ? 1 : -1) * (0.14 + (idx % 3) * 0.04),
-                        vy: (idx % 2 === 0 ? 0.05 : -0.05),
-                        dir: idx % 2 === 0 ? 1 : -1,
-                        eatingUntil: 0,
-                        inCave: false
-                    };
-                }
-            });
-            Object.keys(aquariumSim.entities).forEach(pid => {
-                if (!owned.includes(pid)) delete aquariumSim.entities[pid];
             });
         }
 
@@ -1848,6 +1818,7 @@
             if (!state.student.petStats) state.student.petStats = {};
             state.student.petStats[petId] = { level: 1, exp: 0 };
             saveStudent();
+            syncAquariumCloudSnapshot(`領養 ${pet.name}`);
             updateHud();
             renderAquarium(true);
             showFeedingToast(`🎉 成功領養了「${pet.emoji} ${pet.name}」！牠已經游進水族箱啦！`);
@@ -1861,6 +1832,7 @@
             state.student.coins -= decor.cost;
             state.student.decors.push(decorId);
             saveStudent();
+            syncAquariumCloudSnapshot(`佈置 ${decor.name}`);
             updateHud();
             renderAquarium(false);
             showFeedingToast(decor.hideable
@@ -1970,9 +1942,12 @@
 
             document.getElementById('arenaMissionTitle').textContent = `Dictation ${state.currentDict} · Part ${state.currentPart}`;
             const modePill = document.getElementById('arenaModePill');
-            if (state.hintMode) {
-                modePill.textContent = "🌱 拼讀提示 (1.0x)";
+            if (state.hintMode === 'full') {
+                modePill.textContent = "🌱 全提示模式 (1.0x)";
                 modePill.className = "ml-1.5 text-[11px] font-black px-2 py-0.5 rounded-full bg-sky-100 text-sky-700";
+            } else if (state.hintMode === 'visual_only') {
+                modePill.textContent = "🖼️ 純圖像無音點 (1.0x)";
+                modePill.className = "ml-1.5 text-[11px] font-black px-2 py-0.5 rounded-full bg-teal-100 text-teal-800";
             } else {
                 modePill.textContent = "🏆 無提示純聽默 (1.2x)";
                 modePill.className = "ml-1.5 text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
@@ -1983,17 +1958,18 @@
             document.getElementById('checkAnswerBtn').classList.remove('hidden');
             document.getElementById('nextQuestionBtn').classList.add('hidden');
 
-            const showHintsNow = state.hintMode || state.tempHintUsed;
+            const showVisualNow = (state.hintMode !== 'none') || state.tempHintUsed;
+            const showSoundDotsNow = (state.hintMode === 'full') || state.tempHintUsed;
             const hintBox = document.getElementById('phonicsHintBox');
             const sosWrap = document.getElementById('sosHintWrapper');
 
-            if (!state.hintMode && !state.tempHintUsed) {
+            if (state.hintMode === 'none' && !state.tempHintUsed) {
                 sosWrap.classList.remove('hidden');
             } else {
                 sosWrap.classList.add('hidden');
             }
 
-            if (showHintsNow) {
+            if (showVisualNow) {
                 hintBox.classList.remove('hidden');
                 document.getElementById('hintChineseMean').textContent = item.chinese ? `中文：${item.chinese}` : '創意默書圖解';
 
@@ -2009,7 +1985,10 @@
                     illuCard.classList.add('hidden');
                 }
 
-                if (item.soundButtons) {
+                const sbWrap = document.getElementById('soundButtonsVisual');
+                const ruleEl = document.getElementById('hintRuleText');
+                if (showSoundDotsNow && item.soundButtons) {
+                    sbWrap.classList.remove('hidden');
                     const words = [];
                     let currentWord = [];
                     item.soundButtons.forEach(sb => {
@@ -2024,7 +2003,7 @@
                     });
                     if (currentWord.length > 0) words.push(currentWord);
 
-                    document.getElementById('soundButtonsVisual').innerHTML = words.map(wordGroup => {
+                    sbWrap.innerHTML = words.map(wordGroup => {
                         const wordInnerHtml = wordGroup.map(sb => {
                             if (sb.type === 'slash') return `<span class="text-sky-400 font-black text-base px-0.5">/</span>`;
                             let mark = `<span class="sound-dot"></span>`;
@@ -2034,11 +2013,13 @@
                         }).join('');
                         return `<div class="inline-flex flex-nowrap items-center gap-1 mx-1 my-0.5">${wordInnerHtml}</div>`;
                     }).join('');
+                    ruleEl.classList.remove('hidden');
+                    ruleEl.textContent = item.rule || '';
                 } else {
-                    document.getElementById('soundButtonsVisual').innerHTML = '';
+                    sbWrap.classList.add('hidden');
+                    sbWrap.innerHTML = '';
+                    ruleEl.classList.add('hidden');
                 }
-
-                document.getElementById('hintRuleText').textContent = item.rule || '';
             } else {
                 hintBox.classList.add('hidden');
             }
@@ -2066,7 +2047,7 @@
                     ? "請聽讀音，在下方輸入正確的高頻單字："
                     : "請聽完整句子讀音，默寫出句子（留意大小寫、撇號 ' 與句末標點）：";
 
-                const firstLettersHint = (showHintsNow && state.currentPart === 'C')
+                const firstLettersHint = (showVisualNow && state.currentPart === 'C')
                     ? `<p class="text-xs font-bold text-sky-700 mb-1.5">首字母提示：${item.answer.split(' ').map(w => w[0] + '_'.repeat(Math.max(0, w.length - 1))).join(' ')}</p>`
                     : '';
 
@@ -2334,7 +2315,7 @@
             const banner = document.getElementById('feedbackBanner');
             banner.classList.remove('hidden');
 
-            const useBonus = !state.hintMode && !state.tempHintUsed;
+            const useBonus = state.hintMode === 'none' && !state.tempHintUsed;
             const multiplier = useBonus ? 1.2 : 1.0;
             const earnedCoins = Math.round(partObj.baseCoins * multiplier);
             const earnedScore = Math.round(partObj.baseCoins * 10 * multiplier);
@@ -2399,15 +2380,20 @@
                     const doneKey = `d${state.currentDict}_${state.currentPart}`;
                     state.student.completed[doneKey] = true;
                     saveStudent();
+                    let modeLabel = "全提示 (1.0x)";
+                    if (state.hintMode === 'visual_only') modeLabel = "純圖像無音點 (1.0x)";
+                    if (state.hintMode === 'none') modeLabel = "無提示純聽默 (1.2x)";
                     const record = {
                         class: state.student.class,
                         name: state.student.name,
                         dictation: `Dictation ${state.currentDict}`,
                         part: `Part ${state.currentPart}`,
-                        mode: state.hintMode ? "拼讀提示 (1.0x)" : "無提示純聽默 (1.2x)",
+                        mode: modeLabel,
                         correct: `${state.partCorrectCount} / ${partObj.items.length}`,
                         coins: state.student.coins,
-                        score: state.student.score
+                        score: state.student.score,
+                        pets: JSON.stringify(state.student.pets || []),
+                        decors: JSON.stringify(state.student.decors || [])
                     };
                     saveLocalMissionLog(record);
                     syncResultToGoogleSheets(record);
@@ -2418,6 +2404,22 @@
         }
 
         // ================= 10. 全級排名龍虎榜 =================
+        function pickField(obj, keys) {
+            if (!obj) return '';
+            for (const k of keys) {
+                if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+                    return obj[k];
+                }
+            }
+            const lowerMap = {};
+            Object.keys(obj).forEach(ok => { lowerMap[ok.toLowerCase().trim()] = obj[ok]; });
+            for (const k of keys) {
+                const v = lowerMap[k.toLowerCase()];
+                if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+            }
+            return '';
+        }
+
         function getAllStudentsMerged() {
             const map = {};
             for (let i = 0; i < localStorage.length; i++) {
@@ -2425,11 +2427,12 @@
                 if (k && k.startsWith('p2_ocean_student_')) {
                     try {
                         const s = JSON.parse(localStorage.getItem(k));
-                        if (s && s.name) {
-                            const uid = `${s.class}_${s.name.toLowerCase()}`;
+                        if (s && s.name && /^2[A-E]$/i.test(String(s.class || '').trim())) {
+                            const cls = String(s.class).trim().toUpperCase();
+                            const uid = `${cls}_${s.name.trim().toLowerCase()}`;
                             map[uid] = {
-                                class: s.class,
-                                name: s.name,
+                                class: cls,
+                                name: s.name.trim(),
                                 score: Number(s.score) || 0,
                                 coins: Number(s.coins) || 0,
                                 petsCount: (s.pets || []).length
@@ -2439,19 +2442,34 @@
                 }
             }
             (state.cloudRecords || []).forEach(r => {
-                if (!r.name) return;
-                const cls = r.class || '2A';
-                const uid = `${cls}_${String(r.name).trim().toLowerCase()}`;
-                const sc = Number(r.score) || 0;
-                const cn = Number(r.coins) || 0;
-                if (!map[uid] || sc > map[uid].score) {
+                const rawName = String(pickField(r, ['name', 'studentName', 'student', '姓名', '學生姓名'])).trim();
+                const rawCls = String(pickField(r, ['class', 'className', '班別'])).trim().toUpperCase();
+                if (!rawName || !/^2[A-E]$/.test(rawCls)) return;
+
+                const uid = `${rawCls}_${rawName.toLowerCase()}`;
+                const sc = Number(pickField(r, ['score', 'totalScore', '積分', '總積分'])) || 0;
+                const cn = Number(pickField(r, ['coins', 'coin', '金幣'])) || 0;
+                let cloudPetsLen = 0;
+                const rawPets = pickField(r, ['pets']);
+                if (rawPets) {
+                    try {
+                        const arr = typeof rawPets === 'string' ? JSON.parse(rawPets) : rawPets;
+                        if (Array.isArray(arr)) cloudPetsLen = arr.length;
+                    } catch (e) {}
+                }
+
+                if (!map[uid]) {
                     map[uid] = {
-                        class: cls,
-                        name: String(r.name).trim(),
+                        class: rawCls,
+                        name: rawName,
                         score: sc,
                         coins: cn,
-                        petsCount: map[uid] ? map[uid].petsCount : 0
+                        petsCount: cloudPetsLen
                     };
+                } else {
+                    map[uid].score = Math.max(map[uid].score, sc);
+                    map[uid].coins = Math.max(map[uid].coins, cn);
+                    map[uid].petsCount = Math.max(map[uid].petsCount, cloudPetsLen);
                 }
             });
             return Object.values(map).sort((a, b) => b.score - a.score);
@@ -2459,7 +2477,7 @@
 
         function openLeaderboardModal() {
             document.getElementById('leaderboardModal').classList.remove('hidden');
-            renderLeaderboard('ALL');
+            renderLeaderboard(state.lbFilter || 'ALL');
             fetchCloudLeaderboard(false);
         }
 
@@ -2468,6 +2486,7 @@
         }
 
         function renderLeaderboard(classFilter = 'ALL') {
+            state.lbFilter = classFilter;
             ['ALL', '2A', '2B', '2C', '2D', '2E'].forEach(c => {
                 const btn = document.getElementById(`lbFilter_${c}`);
                 if (btn) {
@@ -2490,7 +2509,7 @@
 
             listEl.innerHTML = students.map((s, idx) => {
                 const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-                const isMe = state.student && state.student.class === s.class && state.student.name.toLowerCase() === s.name.toLowerCase();
+                const isMe = state.student && state.student.class.toUpperCase() === s.class && state.student.name.trim().toLowerCase() === s.name.toLowerCase();
                 return `
                     <div class="flex items-center justify-between p-3 rounded-2xl border-2 ${isMe ? 'border-amber-400 bg-amber-50/90' : 'border-indigo-100 bg-white'}">
                         <div class="flex items-center gap-3">
@@ -2499,14 +2518,14 @@
                                 <div class="font-black text-sm text-slate-900 flex items-center gap-1.5">
                                     <span class="text-xs bg-sky-100 text-sky-800 px-2 py-0.5 rounded-md">${s.class}</span>
                                     <span>${s.name}</span>
-                                    ${isMe ? '<span class="text-[10px] bg-amber-400 text-amber-950 px-1.5 py-0.5 rounded">我</span>' : ''}
+                                    ${isMe ? '<span class="text-[10px] bg-amber-400 text-amber-950 px-1.5 py-0.5 rounded">我 Me</span>' : ''}
                                 </div>
-                                <div class="text-[11px] font-bold text-slate-500 mt-0.5">擁有 ${s.petsCount} 隻海洋寵物 · 🪙 ${s.coins}</div>
+                                <div class="text-[11px] font-bold text-slate-500 mt-0.5">擁有 ${s.petsCount} 隻海洋寵物 Pets · 🪙 ${s.coins}</div>
                             </div>
                         </div>
                         <div class="text-right">
                             <div class="text-base sm:text-lg font-black text-indigo-700">⭐ ${s.score}</div>
-                            <div class="text-[10px] font-bold text-slate-400">總積分</div>
+                            <div class="text-[10px] font-bold text-slate-400">總積分 Score</div>
                         </div>
                     </div>
                 `;
@@ -2515,12 +2534,14 @@
 
         function fetchCloudLeaderboard(refreshTeacher = false) {
             if (!state.gasUrl) return;
-            fetch(state.gasUrl)
+            const cacheBustUrl = `${state.gasUrl}${state.gasUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
+            fetch(cacheBustUrl)
                 .then(res => res.json())
                 .then(data => {
-                    if (Array.isArray(data)) {
-                        state.cloudRecords = data;
-                        renderLeaderboard('ALL');
+                    const rows = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : []);
+                    if (rows.length > 0) {
+                        state.cloudRecords = rows;
+                        renderLeaderboard(state.lbFilter || 'ALL');
                         if (refreshTeacher) renderTeacherTable();
                     }
                 })
@@ -2839,7 +2860,7 @@
                 name: state.student ? state.student.name : "測試學生 Test",
                 dictation: "Dictation 4",
                 part: "測試連線 Test",
-                mode: state.hintMode ? "拼讀提示 (1.0x)" : "無提示純聽默 (1.2x)",
+                mode: state.hintMode === 'none' ? "無提示純聽默 (1.2x)" : (state.hintMode === 'visual_only' ? "純圖像無音點 (1.0x)" : "全提示 (1.0x)"),
                 correct: "5 / 5",
                 coins: state.student ? state.student.coins : 60,
                 score: state.student ? state.student.score : 600
